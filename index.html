@@ -5,12 +5,12 @@
 <meta name="theme-color" content="#15152b"><title>Ciro par-tido</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#15152b;color:#fff;font-family:system-ui,sans-serif;touch-action:none}
-#game{display:block;width:100vw;height:100vh;background:#78c9ed;image-rendering:auto}
+#game{display:block;width:100vw;height:100vh;background:#78c9ed;image-rendering:auto;filter:saturate(1.12) contrast(1.03)}
 #hud{position:fixed;inset:10px 12px auto;display:flex;justify-content:space-between;gap:8px;pointer-events:none;text-shadow:2px 2px #24203d;font-weight:900;font-size:clamp(13px,3vw,20px)}
 #hint{position:fixed;top:48px;left:50%;transform:translateX(-50%);font-size:12px;text-shadow:1px 2px #222;opacity:.9;pointer-events:none;white-space:nowrap}
 #controls{position:fixed;inset:auto 0 16px;display:flex;justify-content:space-between;align-items:end;padding:0 18px;pointer-events:none}
-.pad{display:flex;gap:12px}.ctrl{pointer-events:auto;border:3px solid #fff9;border-radius:18px;background:#28254dbb;color:white;font-size:28px;font-weight:900;width:64px;height:64px;box-shadow:0 5px #1117;touch-action:none;user-select:none}
-#jump{width:82px;height:82px;border-radius:50%;background:#f15b48dd;font-size:17px}
+.pad{display:flex;gap:12px}.ctrl{pointer-events:auto;border:3px solid #ffffffcc;border-radius:22px;background:linear-gradient(145deg,#554d8c,#252044);color:white;font-size:28px;font-weight:900;width:68px;height:68px;box-shadow:0 6px 0 #17132e,0 10px 18px #0005,inset 0 2px 5px #ffffff55;touch-action:none;user-select:none}
+#jump{width:86px;height:86px;border-radius:50%;background:linear-gradient(145deg,#ff8861,#df382e);font-size:17px;box-shadow:0 7px 0 #92251f,0 12px 20px #0005,inset 0 3px 8px #ffffff66}
 #message{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);font-size:clamp(26px,7vw,54px);font-weight:1000;text-align:center;text-shadow:3px 4px #25203d;pointer-events:none;display:none}
 </style>
 </head>
@@ -123,24 +123,40 @@ function drawDrink(x,y){
 }
 function draw(){
  ctx.clearRect(0,0,W,H);
- let sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#68c4ef');sky.addColorStop(1,'#d2f2ff');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
- // clouds and distant hills
- for(let i=0;i<7;i++){let x=((i*390-camera*.22)%(W+240)+W+240)%(W+240)-100;ctx.fillStyle='#ffffffaa';ctx.beginPath();ctx.arc(x,105+(i%3)*35,25,0,7);ctx.arc(x+28,99+(i%3)*35,32,0,7);ctx.arc(x+58,108+(i%3)*35,23,0,7);ctx.fill()}
- ctx.fillStyle='#75bd77';ctx.beginPath();ctx.moveTo(0,ground()-38);for(let x=0;x<=W;x+=80)ctx.lineTo(x,ground()-35-Math.sin((x+camera*.25)/130)*22);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
- // ground
- ctx.fillStyle='#5b9d43';ctx.fillRect(0,ground(),W,H-ground());ctx.fillStyle='#347c37';ctx.fillRect(0,ground()+12,W,H-ground());
- for(let x=-(camera%70);x<W;x+=70){ctx.fillStyle='#8bc65a';ctx.fillRect(x,ground()+5,32,5)}
+ // Cielo con luz y profundidad
+ let sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#39bdf4');sky.addColorStop(.58,'#9ce7ff');sky.addColorStop(1,'#e9fbff');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+ // Sol y halo
+ let sunX=W*.78-camera*.08%W;let glow=ctx.createRadialGradient(sunX,105,8,sunX,105,95);glow.addColorStop(0,'#fffbd0aa');glow.addColorStop(1,'#fffbd000');ctx.fillStyle=glow;ctx.fillRect(sunX-100,5,200,200);ctx.fillStyle='#fff4a8';ctx.beginPath();ctx.arc(sunX,105,31,0,Math.PI*2);ctx.fill();
+ // Nubes en capas
+ for(let i=0;i<9;i++){let x=((i*330-camera*.16)%(W+260)+W+260)%(W+260)-130,y=65+(i%4)*43;ctx.fillStyle='#ffffffa8';ctx.beginPath();ctx.ellipse(x,y,38,13,0,0,Math.PI*2);ctx.ellipse(x+23,y-10,27,20,0,0,Math.PI*2);ctx.ellipse(x+48,y,35,14,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#d9f5ff88';ctx.beginPath();ctx.ellipse(x+24,y+8,38,7,0,0,Math.PI*2);ctx.fill()}
+ // Montañas lejanas y colinas en paralaje
+ for(let layer=0;layer<3;layer++){ctx.beginPath();let base=ground()-80+layer*25;ctx.moveTo(0,H);for(let x=0;x<=W+30;x+=30){let wx=x+camera*(.10+layer*.08);let yy=base-Math.sin(wx/145+layer*1.7)*38-Math.sin(wx/63)*12;ctx.lineTo(x,yy)}ctx.lineTo(W,H);ctx.closePath();ctx.fillStyle=['#a0d77d','#72c66b','#55ad59'][layer];ctx.fill()}
+ // Decoración del mundo desplazable
  ctx.save();ctx.translate(-camera,0);
- // pickups
+ // Suelo con corte lateral tipo plataformas clásicas
+ ctx.fillStyle='#a5e85e';ctx.fillRect(camera-10,ground()-13,W+30,16);
+ ctx.fillStyle='#4a9d42';ctx.fillRect(camera-10,ground()+2,W+30,H-ground());
+ ctx.fillStyle='#8b552d';ctx.fillRect(camera-10,ground()+18,W+30,H-ground()-18);
+ // patrón ajedrezado del suelo
+ for(let x=Math.floor((camera-20)/44)*44;x<camera+W+60;x+=44){ctx.fillStyle=(Math.floor(x/44)%2===0)?'#b8793c':'#9b6034';ctx.fillRect(x,ground()+19,22,22);ctx.fillRect(x+22,ground()+41,22,22)}
+ // hierba en mechones y flores
+ for(let x=Math.floor((camera-30)/52)*52;x<camera+W+60;x+=52){ctx.strokeStyle='#318c43';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,ground()+1);ctx.lineTo(x-4,ground()-7);ctx.moveTo(x+4,ground()+1);ctx.lineTo(x+9,ground()-8);ctx.stroke();if(Math.floor(x/52)%3===0){ctx.fillStyle='#ffdc58';ctx.beginPath();ctx.arc(x+19,ground()-5,3,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x+19,ground()-10,2,0,7);ctx.fill()}}
+ // Árboles estilizados, troncos y copas con volumen
+ for(let x=170;x<worldW;x+=430){let tx=x;ctx.fillStyle='#80502e';ctx.fillRect(tx,ground()-104,17,105);ctx.fillStyle='#9b6838';ctx.fillRect(tx+4,ground()-98,4,91);for(let j=0;j<5;j++){let ox=(j%3)*24-12,oy=Math.floor(j/3)*24;ctx.fillStyle=['#269b51','#36b85b','#168849'][j%3];ctx.beginPath();ctx.arc(tx+8+ox,ground()-112+oy,25,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#14713f';ctx.lineWidth=2;ctx.stroke()}}
+ // plataformas flotantes con borde de pasto
+ for(let x=360;x<worldW-500;x+=620){let py=ground()-125-(Math.floor(x/620)%2)*35;rounded(x,py,128,17,6,'#a6e95c');rounded(x,py+10,128,21,5,'#a96837');ctx.fillStyle='#d28b4c';for(let q=0;q<4;q++)ctx.fillRect(x+12+q*29,py+14,13,12)}
+ // Coleccionables y enemigos
  poops.forEach(p=>{if(!p.got)drawPoop(p.x,p.y+7)});
  drinks.forEach(d=>{if(!d.got)drawDrink(d.x,d.y)});
  sofis.forEach(s=>{if(s.alive)drawSofi(s.x,s.y)});
- // finish bed
- rounded(bedX,ground()-62,112,47,9,'#a64e66');rounded(bedX-5,ground()-72,122,19,8,'#f4e5d7');rounded(bedX+8,ground()-68,35,13,5,'#fff');ctx.fillStyle='#4d263f';ctx.fillRect(bedX+8,ground()-15,9,15);ctx.fillRect(bedX+93,ground()-15,9,15);
- ctx.fillStyle='#fff';ctx.font='bold 16px system-ui';ctx.fillText('META 🛏️',bedX+25,ground()-82);
+ // cama final con cabecera, almohada, manta y cartel
+ let by=ground()-58;ctx.fillStyle='#493047';ctx.fillRect(bedX+7,by+37,10,22);ctx.fillRect(bedX+94,by+37,10,22);
+ rounded(bedX-4,by-8,122,58,12,'#f3e7d9');rounded(bedX+3,by+8,110,39,8,'#c94e70');rounded(bedX+10,by-3,42,25,8,'#fffaf0');ctx.fillStyle='#e5b8bf';ctx.fillRect(bedX+58,by+12,46,4);
+ rounded(bedX+21,by-43,78,24,8,'#fff3d8');ctx.fillStyle='#59304b';ctx.font='900 14px system-ui';ctx.textAlign='center';ctx.fillText('¡A DORMIR!',bedX+60,by-27);ctx.textAlign='left';
  drawCiro(player.x,player.y);
  ctx.restore();
- if(power>0){ctx.strokeStyle='#aaff33';ctx.lineWidth=4;ctx.beginPath();ctx.arc(player.x+19,player.y+31,42,0,Math.PI*2);ctx.stroke()}
+ // Efectos de poder, destellos y estela
+ if(power>0){for(let i=0;i<3;i++){ctx.strokeStyle=['#eaff74aa','#9dff39aa','#ffffffaa'][i];ctx.lineWidth=3-i*.5;ctx.beginPath();ctx.arc(player.x+19,player.y+31,39+i*8,0,Math.PI*2);ctx.stroke()}for(let i=0;i<8;i++){let a=i*Math.PI/4+performance.now()*.003;ctx.fillStyle='#f7ff9b';ctx.beginPath();ctx.arc(player.x+19+Math.cos(a)*54,player.y+31+Math.sin(a)*54,3,0,7);ctx.fill()}}
 }
 function update(){
  if(gameOver||win)return;
