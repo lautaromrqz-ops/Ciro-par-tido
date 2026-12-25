@@ -21,14 +21,24 @@ workflows:
           python3 - <<'PY'
           import xml.etree.ElementTree as ET
           path = "android/app/src/main/AndroidManifest.xml"
+          android_uri = "http://schemas.android.com/apk/res/android"
+          # Keep the Android namespace bound when ElementTree rewrites the XML.
+          ET.register_namespace("android", android_uri)
           tree = ET.parse(path)
           root = tree.getroot()
-          ns = "{http://schemas.android.com/apk/res/android}"
-          for activity in root.findall("application/activity"):
-              name = activity.get(ns + "name", "")
+          android_attr = "{" + android_uri + "}name"
+          orientation_attr = "{" + android_uri + "}screenOrientation"
+          matches = []
+          for activity in root.findall("./application/activity"):
+              name = activity.get(android_attr, "")
               if name.endswith("MainActivity"):
-                  activity.set(ns + "screenOrientation", "landscape")
+                  activity.set(orientation_attr, "landscape")
+                  matches.append(name)
+          if not matches:
+              raise SystemExit("MainActivity was not found in AndroidManifest.xml")
           tree.write(path, encoding="utf-8", xml_declaration=True)
+          # Validate the saved manifest before Gradle packages it.
+          ET.parse(path)
           PY
       - name: Build debug APK
         script: |
