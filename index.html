@@ -34,17 +34,18 @@ function resetLevel(){
  worldW=level===1?3900:3900+level*420;bedX=worldW-145;
  player.x=100;player.y=ground()-64;player.vx=0;player.vy=0;player.onGround=false;camera=0;invulnerable=90;
  poops=[];drinks=[];sofis=[];platforms=[];
- // Escalones reales: alturas alcanzables y separación pensada para saltar entre ellos.
- const heights=[72,116,88,128,78,118,92,132,82,120,94,128];
- for(let i=0,x=390;x<worldW-430;x+=275,i++){
+ // El recorrido empieza enseguida: escalones, premios y enemigos desde la primera pantalla.
+ const heights=[66,104,78,116,72,108,82,120,76,110,86,118];
+ for(let i=0,x=245;x<worldW-360;x+=225,i++){
    const h=heights[i%heights.length]+(level>1?(i%2)*8:0);
-   platforms.push({x,y:ground()-h,w:154,h:18});
+   platforms.push({x,y:ground()-h,w:168,h:20});
  }
- // Menos ayudas y más recorrido: el primer nivel ya exige explorar y saltar.
- for(let x=280;x<worldW-250;x+=145+Math.random()*95)poops.push({x,y:ground()-19,got:false});
- for(let x=1050;x<worldW-550;x+=1050)drinks.push({x,y:ground()-28,got:false});
- const enemyStep=level===1?470:390;
- for(let x=620;x<worldW-300;x+=enemyStep)sofis.push({x,y:ground()-68,alive:true,dir:Math.random()<.5?-1:1});
+ // Coleccionables abundantes y visibles desde el arranque.
+ for(let x=155;x<worldW-180;x+=105+Math.random()*42)poops.push({x,y:ground()-20,got:false});
+ // Bebida temprana para que el jugador descubra el poder durante el primer tramo.
+ for(let x=560;x<worldW-300;x+=level===1?1120:980)drinks.push({x,y:ground()-30,got:false});
+ const enemyStep=level===1?560:430;
+ for(let x=760;x<worldW-220;x+=enemyStep)sofis.push({x,y:ground()-68,alive:true,dir:Math.random()<.5?-1:1});
 }
 resetLevel();player.y=ground()-64;
 function say(t){const el=document.getElementById('message');el.textContent=t;el.classList.toggle('super',t.includes('SÚPER PAPOI'));el.style.display='block';el.style.animation='none';void el.offsetWidth;el.style.animation='papoiPop .58s cubic-bezier(.15,1.6,.35,1) both';toast=100}
@@ -133,18 +134,44 @@ const sofiSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="256" height="384
 </svg>`;
 function loadSvgSprite(img, svg){img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);}
 loadSvgSprite(ciroSprite,ciroSvg);loadSvgSprite(sofiSprite,sofiSvg);
-function drawCiro(x,y){
- ctx.save();
- const bob=player.onGround&&Math.abs(player.vx)>.1?Math.sin(performance.now()*.018)*3:Math.sin(performance.now()*.004)*1.2;
- ctx.translate(x+19,y+64+bob);ctx.scale(player.face===-1?-0.43:0.43,0.43);
- if(ciroSprite.complete&&ciroSprite.naturalWidth)ctx.drawImage(ciroSprite,-128,-384,256,384);
+function drawCiroFallback(x,y){
+ ctx.save();ctx.translate(x+19,y+64);ctx.scale(player.face===-1?-1:1,1);
+ ctx.fillStyle='#18263855';ctx.beginPath();ctx.ellipse(0,2,21,5,0,0,Math.PI*2);ctx.fill();
+ ctx.lineCap='round';ctx.lineWidth=8;ctx.strokeStyle='#b87558';ctx.beginPath();ctx.moveTo(-7,-27);ctx.lineTo(-9,-7);ctx.lineTo(-16,-3);ctx.moveTo(7,-27);ctx.lineTo(10,-8);ctx.lineTo(17,-4);ctx.stroke();
+ ctx.fillStyle='#d79572';ctx.beginPath();ctx.ellipse(-17,-3,8,3,-.15,0,Math.PI*2);ctx.ellipse(17,-3,8,3,.15,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#9aa8b1';ctx.strokeStyle='#354957';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(-12,-58);ctx.lineTo(-18,-52);ctx.lineTo(-15,-25);ctx.quadraticCurveTo(0,-20,15,-25);ctx.lineTo(18,-52);ctx.lineTo(11,-58);ctx.lineTo(6,-54);ctx.lineTo(-6,-54);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.strokeStyle='#e2e8e9';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-8,-49);ctx.lineTo(-6,-30);ctx.moveTo(7,-49);ctx.lineTo(5,-30);ctx.stroke();
+ ctx.strokeStyle='#bd805f';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(-13,-53);ctx.lineTo(-18,-35);ctx.stroke();
+ ctx.strokeStyle='#f0eee4';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(13,-53);ctx.lineTo(19,-34);ctx.stroke();ctx.strokeStyle='#aaa79d';ctx.lineWidth=1;for(let k=0;k<4;k++){ctx.beginPath();ctx.moveTo(15,-49+k*4);ctx.lineTo(20,-50+k*4);ctx.stroke();}
+ ctx.fillStyle='#c98768';ctx.fillRect(-4,-65,8,9);
+ ctx.fillStyle='#d99a78';ctx.strokeStyle='#754b3d';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-10,-79);ctx.quadraticCurveTo(-12,-91,0,-93);ctx.quadraticCurveTo(13,-92,11,-78);ctx.lineTo(8,-66);ctx.quadraticCurveTo(0,-60,-8,-68);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.fillStyle='#171522';ctx.strokeStyle='#090b13';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-11,-79);ctx.lineTo(-13,-88);ctx.lineTo(-7,-91);ctx.lineTo(-8,-97);ctx.lineTo(0,-94);ctx.lineTo(5,-99);ctx.lineTo(10,-92);ctx.lineTo(14,-87);ctx.lineTo(10,-77);ctx.lineTo(7,-83);ctx.lineTo(2,-85);ctx.lineTo(-4,-82);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.fillStyle='#211d2c';ctx.beginPath();ctx.moveTo(-9,-91);ctx.lineTo(-5,-97);ctx.lineTo(0,-92);ctx.lineTo(5,-98);ctx.lineTo(10,-91);ctx.fill();
+ ctx.fillStyle='#30232a';ctx.fillRect(-6,-79,4,2);ctx.fillRect(3,-79,4,2);
+ ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(-4,-76,2,2.5,0,0,Math.PI*2);ctx.ellipse(5,-76,2,2.5,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#28202a';ctx.beginPath();ctx.arc(-3,-76,1,0,7);ctx.arc(6,-76,1,0,7);ctx.fill();
+ ctx.strokeStyle='#814b42';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-3,-67);ctx.quadraticCurveTo(1,-64,5,-67);ctx.stroke();
  ctx.restore();
 }
+function drawCiro(x,y){
+ const bob=player.onGround&&Math.abs(player.vx)>.1?Math.sin(performance.now()*.018)*2:Math.sin(performance.now()*.004);
+ if(ciroSprite.complete&&ciroSprite.naturalWidth){ctx.save();ctx.translate(x+19,y+64+bob);ctx.scale(player.face===-1?-0.43:0.43,0.43);ctx.drawImage(ciroSprite,-128,-384,256,384);ctx.restore();}
+ else drawCiroFallback(x,y+bob);
+}
 function drawSofi(x,y){
- ctx.save();const bob=Math.sin(performance.now()*.004+x*.02)*1.5;
- ctx.translate(x+28,y+68+bob);ctx.scale(0.38,0.38);
- if(sofiSprite.complete&&sofiSprite.naturalWidth)ctx.drawImage(sofiSprite,-128,-384,256,384);
- ctx.restore();
+ const bob=Math.sin(performance.now()*.004+x*.02)*1.5;
+ if(sofiSprite.complete&&sofiSprite.naturalWidth){ctx.save();ctx.translate(x+28,y+68+bob);ctx.scale(0.38,0.38);ctx.drawImage(sofiSprite,-128,-384,256,384);ctx.restore();}
+ else {
+  ctx.save();ctx.translate(x+27,y+67+bob);
+  ctx.fillStyle='#171a2b55';ctx.beginPath();ctx.ellipse(0,2,21,5,0,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#bd8067';ctx.lineWidth=7;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-7,-28);ctx.lineTo(-9,-5);ctx.moveTo(7,-28);ctx.lineTo(10,-5);ctx.stroke();
+  ctx.fillStyle='#a94f9e';ctx.strokeStyle='#542c65';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-11,-59);ctx.lineTo(-17,-25);ctx.lineTo(17,-25);ctx.lineTo(11,-59);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.strokeStyle='#bd8067';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(-11,-54);ctx.lineTo(-17,-36);ctx.moveTo(11,-54);ctx.lineTo(17,-36);ctx.stroke();
+  ctx.fillStyle='#d99a78';ctx.beginPath();ctx.ellipse(0,-76,11,15,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#3a2026';ctx.beginPath();ctx.moveTo(-12,-76);ctx.lineTo(-13,-91);ctx.lineTo(-5,-97);ctx.lineTo(3,-93);ctx.lineTo(12,-96);ctx.lineTo(14,-78);ctx.lineTo(8,-84);ctx.lineTo(0,-87);ctx.lineTo(-7,-82);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#fff';ctx.fillRect(-6,-78,4,3);ctx.fillRect(3,-78,4,3);ctx.strokeStyle='#512c31';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-7,-83);ctx.lineTo(-2,-81);ctx.moveTo(2,-81);ctx.lineTo(7,-83);ctx.stroke();
+  ctx.restore();
+ }
 }
 function drawPoop(x,y){
  ctx.save();ctx.translate(x,y);
@@ -198,6 +225,13 @@ function draw(){
    for(let q=0;q<4;q++)ctx.fillRect(p.x+12+q*36,p.y+7,15,8);
    ctx.strokeStyle='#7b4a2c';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p.x+8,p.y+15);ctx.lineTo(p.x+p.w-8,p.y+15);ctx.stroke();
  })
+ // Cartel de inicio del nivel y señalización visible para orientar al jugador.
+ if(level===1){
+   ctx.fillStyle='#76502e';ctx.fillRect(54,ground()-112,7,99);
+   rounded(20,ground()-145,132,38,8,'#fff2cf');
+   ctx.fillStyle='#493047';ctx.font='900 13px system-ui';ctx.textAlign='center';ctx.fillText('¡VAMOS CIRO!',86,ground()-121);ctx.textAlign='left';
+   ctx.fillStyle='#fff7d5';ctx.font='bold 12px system-ui';ctx.fillText('JUNTÁ PAPOIS',176,ground()-48);
+ }
  // Coleccionables y enemigos
  poops.forEach(p=>{if(!p.got)drawPoop(p.x,p.y+7)});
  drinks.forEach(d=>{if(!d.got)drawDrink(d.x,d.y)});
