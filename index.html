@@ -41,69 +41,95 @@ function rounded(x,y,w,h,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.roundRect(x,y,
 function outlineRound(x,y,w,h,r,fill,stroke='#34283d',sw=2){
  ctx.fillStyle=fill;ctx.strokeStyle=stroke;ctx.lineWidth=sw;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();ctx.stroke();
 }
+// Personajes vectoriales SVG de alta resolución: se dibujan nítidos a cualquier tamaño.
+const ciroSprite = new Image();
+const sofiSprite = new Image();
+const ciroSvg = \`<svg xmlns="http://www.w3.org/2000/svg" width="256" height="384" viewBox="0 0 256 384">
+<defs>
+ <linearGradient id="skin" x2="1" y2="1"><stop stop-color="#ffd0a8"/><stop offset=".55" stop-color="#d9916c"/><stop offset="1" stop-color="#a95d4b"/></linearGradient>
+ <linearGradient id="shirt" x2="1" y2="1"><stop stop-color="#e2e8eb"/><stop offset=".45" stop-color="#9baab3"/><stop offset="1" stop-color="#526675"/></linearGradient>
+ <linearGradient id="hair" x2="0" y2="1"><stop stop-color="#353044"/><stop offset="1" stop-color="#10101b"/></linearGradient>
+ <linearGradient id="cast" x2="1"><stop stop-color="#aaa99f"/><stop offset=".3" stop-color="#fffef4"/><stop offset=".7" stop-color="#e4e2d9"/><stop offset="1" stop-color="#aaa79e"/></linearGradient>
+ <filter id="shadow" x="-40%" y="-30%" width="180%" height="180%"><feGaussianBlur stdDeviation="7"/></filter>
+</defs>
+<ellipse cx="128" cy="365" rx="78" ry="12" fill="#152b3b" opacity=".22" filter="url(#shadow)"/>
+<!-- pies y piernas -->
+<path d="M87 270h37v76q-1 14-16 14H83q-13-5-7-18z" fill="url(#skin)" stroke="#754638" stroke-width="4"/>
+<path d="M139 270h37v76q0 14-15 14h-25q-13-5-8-18z" fill="url(#skin)" stroke="#754638" stroke-width="4"/>
+<path d="M74 342q22-8 48 1 12 6 8 17-4 10-26 9H71q-18-3-12-16zM135 342q25-8 49 1 13 7 7 17-5 10-27 9h-31q-17-3-11-16z" fill="#e6a27d" stroke="#754638" stroke-width="4"/>
+<path d="M70 359q17 4 37 0m39 0q17 4 36 0" fill="none" stroke="#f7c7a4" stroke-width="4" stroke-linecap="round"/>
+<!-- musculosa larga -->
+<path d="M85 143q43-22 88 0l18 126q-61 27-123 0z" fill="url(#shirt)" stroke="#394c59" stroke-width="6" stroke-linejoin="round"/>
+<path d="M92 157q37-14 75 0l-2 19q-34-12-70 0z" fill="#f1f3f2" opacity=".7"/>
+<path d="M104 183q10 39 4 77m49-77q-8 39-2 77" fill="none" stroke="#667985" stroke-width="5" opacity=".6"/>
+<path d="M82 258q49 13 105 0" fill="none" stroke="#e4eaec" stroke-width="5" opacity=".8"/>
+<!-- brazo izquierdo -->
+<path d="M86 158q-16 2-20 23l-7 54q-2 17 12 20 13 2 17-14l12-53q5-23-14-30z" fill="url(#skin)" stroke="#754638" stroke-width="5"/>
+<!-- yeso brazo derecho -->
+<path d="M171 157q17-4 25 14l15 69q4 19-12 24-17 5-23-13l-16-67q-5-19 11-27z" fill="url(#cast)" stroke="#77756d" stroke-width="5"/>
+<path d="M174 171q15 8 28-1m-25 18q14 8 30 0m-25 20q14 8 31 0m-26 19q14 7 31-1m-25 19q12 7 28-1" fill="none" stroke="#c5c1b7" stroke-width="5"/>
+<path d="M174 158q9-9 20-2l8 8q-13 7-25 3z" fill="#fffdf4" stroke="#aaa79f" stroke-width="3"/>
+<!-- cuello y orejas -->
+<path d="M111 107h38v54q-18 15-38 0z" fill="url(#skin)" stroke="#754638" stroke-width="4"/>
+<ellipse cx="80" cy="91" rx="15" ry="22" fill="url(#skin)"/><ellipse cx="176" cy="91" rx="15" ry="22" fill="url(#skin)"/>
+<!-- cara -->
+<path d="M82 69q5-42 47-43 45 0 48 45l-5 52q-8 44-43 47-36-4-44-47z" fill="url(#skin)" stroke="#754638" stroke-width="5"/>
+<path d="M91 120q-8 8-2 17m82-17q8 8 2 17" fill="none" stroke="#f3b18f" stroke-width="5" opacity=".7"/>
+<!-- pelo enrulado -->
+<path d="M78 89q-13-31 11-49-2-22 23-25 13-21 34-7 26-12 35 13 24 4 18 33 17 18 4 40l-13 12-5-31q-13-11-21-28-13 18-34 14-17 16-36 13l-7 37z" fill="url(#hair)" stroke="#0b0b15" stroke-width="5"/>
+<g fill="#242235" stroke="#10101a" stroke-width="3"><circle cx="91" cy="37" r="20"/><circle cx="119" cy="22" r="22"/><circle cx="149" cy="21" r="22"/><circle cx="174" cy="39" r="21"/><circle cx="82" cy="65" r="17"/><circle cx="111" cy="51" r="20"/><circle cx="143" cy="48" r="20"/><circle cx="174" cy="66" r="17"/></g>
+<!-- rostro expresivo -->
+<path d="M101 91q13-9 26 0m17 0q13-9 25 0" fill="none" stroke="#4c2b29" stroke-width="6" stroke-linecap="round"/>
+<ellipse cx="116" cy="108" rx="10" ry="13" fill="#fff"/><ellipse cx="155" cy="108" rx="10" ry="13" fill="#fff"/>
+<ellipse cx="119" cy="109" rx="5" ry="7" fill="#28202a"/><ellipse cx="152" cy="109" rx="5" ry="7" fill="#28202a"/>
+<circle cx="121" cy="106" r="2.5" fill="#fff"/><circle cx="154" cy="106" r="2.5" fill="#fff"/>
+<path d="M135 112l-5 17 10 2" fill="none" stroke="#a95e50" stroke-width="4" stroke-linecap="round"/>
+<path d="M119 143q17 13 34-1" fill="none" stroke="#783f3c" stroke-width="5" stroke-linecap="round"/>
+<ellipse cx="96" cy="133" rx="10" ry="6" fill="#e9877e" opacity=".35"/><ellipse cx="169" cy="133" rx="10" ry="6" fill="#e9877e" opacity=".35"/>
+</svg>\`;
+const sofiSvg = \`<svg xmlns="http://www.w3.org/2000/svg" width="256" height="384" viewBox="0 0 256 384">
+<defs>
+ <linearGradient id="skin2" x2="1" y2="1"><stop stop-color="#ffdbb8"/><stop offset=".6" stop-color="#d99470"/><stop offset="1" stop-color="#a75e4e"/></linearGradient>
+ <linearGradient id="dress" x2="1" y2="1"><stop stop-color="#f4a2e7"/><stop offset=".45" stop-color="#b65bc2"/><stop offset="1" stop-color="#63377d"/></linearGradient>
+ <linearGradient id="hair2" x2="0" y2="1"><stop stop-color="#75402f"/><stop offset="1" stop-color="#291923"/></linearGradient>
+ <filter id="shadow2"><feGaussianBlur stdDeviation="7"/></filter>
+</defs>
+<ellipse cx="128" cy="366" rx="82" ry="12" fill="#152b3b" opacity=".22" filter="url(#shadow2)"/>
+<path d="M91 269h34v79q-1 14-15 14H88q-13-4-10-17zM143 269h34v79q0 14-15 14h-22q-13-4-9-17z" fill="url(#skin2)" stroke="#74483c" stroke-width="5"/>
+<path d="M78 348q25-8 47 1 14 7 8 17-4 9-25 9H72q-17-3-11-16zM137 348q25-8 48 1 13 7 7 17-5 9-26 9h-31q-17-3-11-16z" fill="#30233d" stroke="#171426" stroke-width="5"/>
+<!-- vestido -->
+<path d="M88 151q39-23 81 0l29 117q-68 31-138 0z" fill="url(#dress)" stroke="#542b68" stroke-width="6" stroke-linejoin="round"/>
+<path d="M96 168q31 14 67 0m-75 83q57 20 115 0" fill="none" stroke="#f5b4ed" stroke-width="5" opacity=".65"/>
+<path d="M127 186l8 15 8-15" fill="none" stroke="#ffe0f6" stroke-width="4"/>
+<!-- brazos -->
+<path d="M88 161q-18 0-23 23l-12 53q-4 17 11 22 15 4 20-14l16-54q6-22-12-30zM169 161q18 0 23 23l12 53q4 17-11 22-15 4-20-14l-16-54q-6-22 12-30z" fill="url(#skin2)" stroke="#74483c" stroke-width="5"/>
+<!-- cuello y rostro -->
+<path d="M111 112h36v49q-17 14-36 0z" fill="url(#skin2)" stroke="#74483c" stroke-width="4"/>
+<ellipse cx="128" cy="91" rx="52" ry="66" fill="url(#skin2)" stroke="#74483c" stroke-width="5"/>
+<!-- cabello largo -->
+<path d="M75 106q-15-50 13-78 26-29 69-18 42 9 47 55l-3 116q-8 30-28 39l-8-101q-29-18-45-43-17 27-47 39l-6 94q-24-15-26-44z" fill="url(#hair2)" stroke="#2b1920" stroke-width="5"/>
+<g fill="#5b3029" stroke="#2b1920" stroke-width="3"><circle cx="86" cy="37" r="22"/><circle cx="112" cy="20" r="23"/><circle cx="145" cy="19" r="23"/><circle cx="174" cy="37" r="22"/><path d="M81 62q28 9 47-11 19 19 49 9l-6 30q-31-3-46-22-18 23-45 20z"/></g>
+<!-- facciones de mamá enojada -->
+<path d="M94 86l27 8m14 0 27-8" stroke="#4a2826" stroke-width="7" stroke-linecap="round"/>
+<ellipse cx="109" cy="108" rx="10" ry="13" fill="#fff"/><ellipse cx="148" cy="108" rx="10" ry="13" fill="#fff"/>
+<ellipse cx="112" cy="109" rx="5" ry="7" fill="#211b25"/><ellipse cx="145" cy="109" rx="5" ry="7" fill="#211b25"/>
+<path d="M128 111l-5 17 10 1" fill="none" stroke="#a95e50" stroke-width="4" stroke-linecap="round"/>
+<path d="M111 145q17-13 34 0" fill="none" stroke="#783f3c" stroke-width="5" stroke-linecap="round"/>
+<ellipse cx="89" cy="133" rx="10" ry="6" fill="#e9877e" opacity=".3"/><ellipse cx="167" cy="133" rx="10" ry="6" fill="#e9877e" opacity=".3"/>
+</svg>\`;
+function loadSvgSprite(img, svg){img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);}
+loadSvgSprite(ciroSprite,ciroSvg);loadSvgSprite(sofiSprite,sofiSvg);
 function drawCiro(x,y){
- ctx.save();ctx.translate(x-7,y-8);ctx.scale(1.28,1.16);
- // sombra suave y silueta con volumen
- ctx.fillStyle='#142b3c35';ctx.beginPath();ctx.ellipse(27,70,23,5,0,0,Math.PI*2);ctx.fill();
- const skin=ctx.createLinearGradient(5,12,39,45);skin.addColorStop(0,'#f0b18b');skin.addColorStop(.55,'#d58b69');skin.addColorStop(1,'#a95f4c');
- const shirt=ctx.createLinearGradient(4,20,39,55);shirt.addColorStop(0,'#c2cbd1');shirt.addColorStop(.45,'#8997a2');shirt.addColorStop(1,'#566673');
- // piernas, tobillos y pies
- outlineRound(10,46,10,16,4,skin,'#784638',1.5);outlineRound(27,46,10,16,4,skin,'#784638',1.5);
- outlineRound(2,59,19,8,5,'#e5a27e','#784638',1.4);outlineRound(25,59,20,8,5,'#e5a27e','#784638',1.4);
- ctx.fillStyle='#f4c09b';ctx.beginPath();ctx.ellipse(8,61,5,2,0,0,Math.PI*2);ctx.ellipse(32,61,5,2,0,0,Math.PI*2);ctx.fill();
- // musculosa larga
- outlineRound(5,21,34,33,8,shirt,'#354550',2);
- ctx.fillStyle='#dce3e7';ctx.beginPath();ctx.moveTo(9,24);ctx.quadraticCurveTo(20,20,35,25);ctx.lineTo(32,30);ctx.quadraticCurveTo(20,26,9,30);ctx.fill();
- ctx.strokeStyle='#52616d';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(12,31);ctx.quadraticCurveTo(15,39,12,49);ctx.moveTo(31,32);ctx.quadraticCurveTo(28,40,32,48);ctx.stroke();
- ctx.strokeStyle='#e1e6e9';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(9,51);ctx.quadraticCurveTo(22,55,35,51);ctx.stroke();
- // brazos y mano izquierda
- outlineRound(0,26,9,23,5,skin,'#784638',1.5);ctx.beginPath();ctx.arc(4,49,4,0,Math.PI*2);ctx.fillStyle='#d58b69';ctx.fill();
- // yeso anatómico en brazo derecho: volumen, bordes y vendas
- const cast=ctx.createLinearGradient(34,0,48,0);cast.addColorStop(0,'#bdbab1');cast.addColorStop(.25,'#fffef5');cast.addColorStop(.7,'#ece9df');cast.addColorStop(1,'#aaa79f');
- outlineRound(35,24,13,30,5,cast,'#77756f',1.7);
- ctx.strokeStyle='#c5c1b7';ctx.lineWidth=1.5;for(let yy=28;yy<53;yy+=5){ctx.beginPath();ctx.moveTo(36,yy);ctx.quadraticCurveTo(41,yy+2,47,yy-1);ctx.stroke()}
- ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(41.5,26,5,2,0,0,Math.PI*2);ctx.fill();
- // cuello y orejas
- outlineRound(17,13,13,13,4,skin,'#784638',1);
- ctx.fillStyle='#d58b69';ctx.beginPath();ctx.ellipse(10,18,3.5,5,0,0,Math.PI*2);ctx.ellipse(35,18,3.5,5,0,0,Math.PI*2);ctx.fill();
- // rostro con mejillas
- ctx.fillStyle=skin;ctx.strokeStyle='#784638';ctx.lineWidth=1.6;ctx.beginPath();ctx.ellipse(22.5,17,12.5,14,0,0,Math.PI*2);ctx.fill();ctx.stroke();
- ctx.fillStyle='#f19a86';ctx.globalAlpha=.45;ctx.beginPath();ctx.ellipse(14,23,3.5,2,0,0,Math.PI*2);ctx.ellipse(31,23,3.5,2,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
- // pelo negro enrulado, volumen y mechones
- ctx.fillStyle='#171522';ctx.strokeStyle='#090914';ctx.lineWidth=1;
- [[10,10,5],[13,5,5],[18,3,6],[24,2,6],[30,5,6],[35,10,5],[13,14,4],[19,9,5],[26,8,5],[32,14,4],[22,5,4]].forEach(([a,b,r])=>{ctx.beginPath();ctx.arc(a,b,r,0,Math.PI*2);ctx.fill();ctx.stroke()});
- // ojos, cejas, nariz y sonrisa
- ctx.strokeStyle='#3c2727';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(15,16);ctx.quadraticCurveTo(18,14,21,16);ctx.moveTo(25,16);ctx.quadraticCurveTo(28,14,31,16);ctx.stroke();
- ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(18,19,2.2,2.8,0,0,Math.PI*2);ctx.ellipse(28,19,2.2,2.8,0,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='#211923';ctx.beginPath();ctx.arc(19,19,1.2,0,7);ctx.arc(28,19,1.2,0,7);ctx.fill();
- ctx.strokeStyle='#a85e50';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(22,20);ctx.lineTo(21,23);ctx.lineTo(23,23);ctx.stroke();
- ctx.strokeStyle='#743c3b';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(19,27);ctx.quadraticCurveTo(23,30,27,27);ctx.stroke();
+ ctx.save();
+ const bob=player.onGround&&Math.abs(player.vx)>.1?Math.sin(performance.now()*.018)*3:Math.sin(performance.now()*.004)*1.2;
+ ctx.translate(x+19,y+64+bob);ctx.scale(player.face===-1?-0.34:0.34,0.34);
+ if(ciroSprite.complete&&ciroSprite.naturalWidth)ctx.drawImage(ciroSprite,-128,-384,256,384);
  ctx.restore();
 }
 function drawSofi(x,y){
- ctx.save();ctx.translate(x-5,y-6);ctx.scale(1.12,1.08);
- ctx.fillStyle='#142b3c35';ctx.beginPath();ctx.ellipse(28,70,25,5,0,0,Math.PI*2);ctx.fill();
- const skin=ctx.createLinearGradient(10,10,42,48);skin.addColorStop(0,'#f6c39f');skin.addColorStop(1,'#bd765c');
- // piernas y calzado
- outlineRound(13,54,12,15,5,skin,'#805044',1.4);outlineRound(32,54,12,15,5,skin,'#805044',1.4);
- outlineRound(6,65,20,7,4,'#332a48','#17172d',1.5);outlineRound(31,65,20,7,4,'#332a48','#17172d',1.5);
- // vestido moderno con costuras y reflejos
- const dress=ctx.createLinearGradient(5,25,48,57);dress.addColorStop(0,'#d17bd4');dress.addColorStop(.5,'#9250b1');dress.addColorStop(1,'#58346f');
- outlineRound(6,25,44,34,10,dress,'#4d2b62',2);
- ctx.strokeStyle='#e5a2e8';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(12,31);ctx.quadraticCurveTo(27,36,43,30);ctx.moveTo(12,52);ctx.quadraticCurveTo(27,57,44,51);ctx.stroke();
- ctx.fillStyle='#f3c6f1';ctx.beginPath();ctx.arc(28,39,3,0,Math.PI*2);ctx.fill();
- // brazos
- outlineRound(1,30,9,23,5,skin,'#805044',1.4);outlineRound(46,30,9,23,5,skin,'#805044',1.4);
- // cara
- ctx.fillStyle=skin;ctx.strokeStyle='#805044';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(28,19,16,17,0,0,Math.PI*2);ctx.fill();ctx.stroke();
- // cabello castaño con volumen, mechones y flequillo
- ctx.fillStyle='#4b2a25';ctx.strokeStyle='#291b20';ctx.lineWidth=1.1;
- [[12,9,7],[16,3,7],[24,1,7],[32,3,7],[40,9,7],[11,20,5],[44,20,5],[15,27,5],[40,28,5],[19,9,6],[27,7,6],[35,9,6]].forEach(([a,b,r])=>{ctx.beginPath();ctx.arc(a,b,r,0,Math.PI*2);ctx.fill();ctx.stroke()});
- // cejas de enojo y expresión
- ctx.strokeStyle='#3b2426';ctx.lineWidth=2.3;ctx.beginPath();ctx.moveTo(17,15);ctx.lineTo(23,17);ctx.moveTo(32,17);ctx.lineTo(38,15);ctx.stroke();
- ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(21,20,2.4,2.8,0,0,Math.PI*2);ctx.ellipse(34,20,2.4,2.8,0,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='#241b25';ctx.beginPath();ctx.arc(22,20,1.2,0,7);ctx.arc(34,20,1.2,0,7);ctx.fill();
- ctx.strokeStyle='#7b3d43';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(22,28);ctx.quadraticCurveTo(28,25,34,28);ctx.stroke();
+ ctx.save();const bob=Math.sin(performance.now()*.004+x*.02)*1.5;
+ ctx.translate(x+28,y+68+bob);ctx.scale(0.29,0.29);
+ if(sofiSprite.complete&&sofiSprite.naturalWidth)ctx.drawImage(sofiSprite,-128,-384,256,384);
  ctx.restore();
 }
 function drawPoop(x,y){
