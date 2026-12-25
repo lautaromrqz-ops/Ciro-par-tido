@@ -56,7 +56,7 @@ function outlineRound(x,y,w,h,r,fill,stroke='#34283d',sw=2){
 // Personajes vectoriales SVG de alta resolución: se dibujan nítidos a cualquier tamaño.
 const ciroSprite = new Image();
 const sofiSprite = new Image();
-const ciroSvg = \`<svg xmlns="http://www.w3.org/2000/svg" width="256" height="384" viewBox="0 0 256 384">
+const ciroSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="256" height="384" viewBox="0 0 256 384">
 <defs>
  <linearGradient id="skin" x2="1" y2="1"><stop stop-color="#ffd0a8"/><stop offset=".55" stop-color="#d9916c"/><stop offset="1" stop-color="#a95d4b"/></linearGradient>
  <linearGradient id="shirt" x2="1" y2="1"><stop stop-color="#e2e8eb"/><stop offset=".45" stop-color="#9baab3"/><stop offset="1" stop-color="#526675"/></linearGradient>
@@ -99,8 +99,8 @@ const ciroSvg = \`<svg xmlns="http://www.w3.org/2000/svg" width="256" height="38
 <path d="M119 143q17 13 34-1" fill="none" stroke="#783f3c" stroke-width="5" stroke-linecap="round"/>
 <ellipse cx="96" cy="133" rx="10" ry="6" fill="#e9877e" opacity=".35"/><ellipse cx="169" cy="133" rx="10" ry="6" fill="#e9877e" opacity=".35"/>
 <g fill="none" stroke-linecap="round"><path d="M91 27q9-12 19-8M123 12q9-9 18-3M157 13q9-4 15 5M82 58q-5-9 2-17" stroke="#777184" stroke-width="4" opacity=".7"/><path d="M96 169q-4 37 2 70m61-70q-6 34-2 67" stroke="#f2f5f5" stroke-width="3" opacity=".55"/><path d="M91 264q39 10 82 0" stroke="#405866" stroke-width="3" opacity=".7"/></g><path d="M113 198q15 9 30 0" fill="none" stroke="#d9e2e5" stroke-width="3" opacity=".8"/>
-</svg>\`;
-const sofiSvg = \`<svg xmlns="http://www.w3.org/2000/svg" width="256" height="384" viewBox="0 0 256 384">
+</svg>`;
+const sofiSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="256" height="384" viewBox="0 0 256 384">
 <defs>
  <linearGradient id="skin2" x2="1" y2="1"><stop stop-color="#ffdbb8"/><stop offset=".6" stop-color="#d99470"/><stop offset="1" stop-color="#a75e4e"/></linearGradient>
  <linearGradient id="dress" x2="1" y2="1"><stop stop-color="#f4a2e7"/><stop offset=".45" stop-color="#b65bc2"/><stop offset="1" stop-color="#63377d"/></linearGradient>
@@ -130,7 +130,7 @@ const sofiSvg = \`<svg xmlns="http://www.w3.org/2000/svg" width="256" height="38
 <path d="M111 145q17-13 34 0" fill="none" stroke="#783f3c" stroke-width="5" stroke-linecap="round"/>
 <ellipse cx="89" cy="133" rx="10" ry="6" fill="#e9877e" opacity=".3"/><ellipse cx="167" cy="133" rx="10" ry="6" fill="#e9877e" opacity=".3"/>
 <g fill="none" stroke-linecap="round"><path d="M91 25q11-11 21-8m15-6q13-8 24 0m15 7q11-1 17 10M78 75q-6 17 0 34m103-35q7 20 2 38" stroke="#b87961" stroke-width="4" opacity=".75"/><path d="M96 174q31 13 64 0M87 255q42 15 83 0" stroke="#ffd5f7" stroke-width="3" opacity=".8"/><path d="M105 191l-8 52m54-52 8 52" stroke="#7c398c" stroke-width="3" opacity=".5"/></g><circle cx="75" cy="118" r="5" fill="#ffd76d" stroke="#8b5a39" stroke-width="2"/><circle cx="181" cy="118" r="5" fill="#ffd76d" stroke="#8b5a39" stroke-width="2"/>
-</svg>\`;
+</svg>`;
 function loadSvgSprite(img, svg){img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);}
 loadSvgSprite(ciroSprite,ciroSvg);loadSvgSprite(sofiSprite,sofiSvg);
 function drawCiro(x,y){
