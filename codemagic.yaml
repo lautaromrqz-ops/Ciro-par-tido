@@ -1,0 +1,21 @@
+workflows:
+  ciro-android:
+    name: Ciro par-tido - Android APK
+    max_build_duration: 60
+    instance_type: linux_x2
+    environment:
+      java: 17
+    scripts:
+      - name: Install Node dependencies
+        script: npm install
+      - name: Generate Android project
+        script: npx cap add android
+      - name: Sync game into Android
+        script: npx cap sync android
+      - name: Build debug APK
+        script: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+    artifacts:
+      - android/app/build/outputs/apk/debug/*.apk
