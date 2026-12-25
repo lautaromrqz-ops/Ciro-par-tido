@@ -1,6 +1,5 @@
 {
   "appId": "com.lautaro.ciropartido",
   "appName": "Ciro par-tido",
-  "webDir": ".",
-  "bundledWebRuntime": false
+  "webDir": "www"
 }
