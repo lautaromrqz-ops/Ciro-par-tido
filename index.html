@@ -104,6 +104,18 @@ const ciroSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="256" height="384
 <path d="M119 143q17 13 34-1" fill="none" stroke="#783f3c" stroke-width="5" stroke-linecap="round"/>
 <ellipse cx="96" cy="133" rx="10" ry="6" fill="#e9877e" opacity=".35"/><ellipse cx="169" cy="133" rx="10" ry="6" fill="#e9877e" opacity=".35"/>
 <g fill="none" stroke-linecap="round"><path d="M91 27q9-12 19-8M123 12q9-9 18-3M157 13q9-4 15 5M82 58q-5-9 2-17" stroke="#777184" stroke-width="4" opacity=".7"/><path d="M105 18q7-8 13-5m18-3q8-5 15 1m17 9q7 1 10 8M91 49q5-9 12-10m42 2q8-7 15 0" stroke="#91899d" stroke-width="2.5" opacity=".7"/><path d="M96 169q-4 37 2 70m61-70q-6 34-2 67" stroke="#f2f5f5" stroke-width="3" opacity=".55"/><path d="M91 264q39 10 82 0" stroke="#405866" stroke-width="3" opacity=".7"/></g><path d="M113 198q15 9 30 0" fill="none" stroke="#d9e2e5" stroke-width="3" opacity=".8"/>
+
+<!-- volumen y microdetalles añadidos -->
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M91 151q-10 16-8 38l-5 37m96-75q12 16 13 38l8 34" stroke="#fff0df" stroke-width="3" opacity=".38"/>
+ <path d="M94 176q-7 26-4 54m72-53q-5 28-2 51" stroke="#425665" stroke-width="2.5" opacity=".48"/>
+ <path d="M88 270q18 9 37 5m18 0q18 4 34-5" stroke="#344957" stroke-width="2.5" opacity=".65"/>
+ <path d="M79 343q15-6 31-2m39 0q14-5 27 2" stroke="#8e5748" stroke-width="2" opacity=".6"/>
+ <path d="M67 225q-4 12 1 20m135-20q6 12 2 20" stroke="#f6c5a4" stroke-width="2" opacity=".6"/>
+ <path d="M108 115q8 5 15 1m19 0q8 4 15-1" stroke="#fff0df" stroke-width="2" opacity=".55"/>
+</g>
+<g fill="#fff" opacity=".16"><ellipse cx="103" cy="82" rx="7" ry="3"/><ellipse cx="156" cy="79" rx="8" ry="3"/></g>
+<path d="M113 151q15 8 30 0" fill="none" stroke="#8f5548" stroke-width="2" opacity=".35"/>
 </svg>`;
 const sofiSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="256" height="384" viewBox="0 0 256 384">
 <defs>
@@ -137,6 +149,18 @@ const sofiSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="256" height="384
 <path d="M111 145q17-13 34 0" fill="none" stroke="#783f3c" stroke-width="5" stroke-linecap="round"/>
 <ellipse cx="89" cy="133" rx="10" ry="6" fill="#e9877e" opacity=".3"/><ellipse cx="167" cy="133" rx="10" ry="6" fill="#e9877e" opacity=".3"/>
 <g fill="none" stroke-linecap="round"><path d="M91 25q11-11 21-8m15-6q13-8 24 0m15 7q11-1 17 10M78 75q-6 17 0 34m103-35q7 20 2 38" stroke="#b87961" stroke-width="4" opacity=".75"/><path d="M96 174q31 13 64 0M87 255q42 15 83 0" stroke="#ffd5f7" stroke-width="3" opacity=".8"/><path d="M105 191l-8 52m54-52 8 52" stroke="#7c398c" stroke-width="3" opacity=".5"/></g><circle cx="75" cy="118" r="5" fill="#ffd76d" stroke="#8b5a39" stroke-width="2"/><circle cx="181" cy="118" r="5" fill="#ffd76d" stroke="#8b5a39" stroke-width="2"/>
+
+<!-- volumen, pliegues y detalles finos -->
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M96 161q-10 22-9 49m73-49q10 22 9 49" stroke="#fff0df" stroke-width="3" opacity=".35"/>
+ <path d="M105 184q-5 35-1 65m47-65q6 35 3 65" stroke="#6d3979" stroke-width="3" opacity=".45"/>
+ <path d="M79 265q48 17 98 0" stroke="#f8c5ef" stroke-width="3" opacity=".7"/>
+ <path d="M91 282q37 10 74 0m-62 10q27 8 53 0" stroke="#743d7c" stroke-width="2" opacity=".35"/>
+ <path d="M80 115q-4 44 0 81m96-80q9 42 4 80" stroke="#a66b53" stroke-width="2" opacity=".4"/>
+ <path d="M104 91q10-7 20 0m18 0q10-7 20 0" stroke="#57372f" stroke-width="5"/>
+ <path d="M115 143q13 8 26 0" stroke="#8d4d48" stroke-width="2.5"/>
+</g>
+<g fill="none" stroke="#d79a7b" stroke-width="2" opacity=".45"><path d="M61 191q-5 17-3 31m137-31q5 17 3 31"/></g>
 </svg>`;
 function loadSvgSprite(img, svg){img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);}
 loadSvgSprite(ciroSprite,ciroSvg);loadSvgSprite(sofiSprite,sofiSvg);
