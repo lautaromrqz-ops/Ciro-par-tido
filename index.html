@@ -29,11 +29,22 @@ addEventListener('resize',resize);resize();
 const keys={left:false,right:false}, ground=()=>H-92;
 let player={x:100,y:0,vx:0,vy:0,w:38,h:64,onGround:false,face:1};
 let camera=0,score=0,level=1,power=0,toast=0,gameOver=false,win=false;
-let worldW=2600,poops=[],drinks=[],sofis=[],bedX=2450;
-function resetLevel(){worldW=2600+level*350;bedX=worldW-145;player.x=100;player.y=ground()-64;player.vx=0;player.vy=0;camera=0;poops=[];drinks=[];sofis=[];
-for(let x=300;x<worldW-280;x+=190+Math.random()*100)poops.push({x,y:ground()-19,got:false});
-for(let x=650;x<worldW-400;x+=700)drinks.push({x,y:ground()-28,got:false});
-for(let x=520;x<worldW-300;x+=620)sofis.push({x,y:ground()-68,alive:true,dir:Math.random()<.5?-1:1});
+let worldW=2600,poops=[],drinks=[],sofis=[],platforms=[],bedX=2450;
+function resetLevel(){
+ worldW=level===1?3900:3900+level*420;bedX=worldW-145;
+ player.x=100;player.y=ground()-64;player.vx=0;player.vy=0;player.onGround=false;camera=0;
+ poops=[];drinks=[];sofis=[];platforms=[];
+ // Escalones reales: alturas alcanzables y separación pensada para saltar entre ellos.
+ const heights=[72,116,88,128,78,118,92,132,82,120,94,128];
+ for(let i=0,x=390;x<worldW-430;x+=275,i++){
+   const h=heights[i%heights.length]+(level>1?(i%2)*8:0);
+   platforms.push({x,y:ground()-h,w:154,h:18});
+ }
+ // Menos ayudas y más recorrido: el primer nivel ya exige explorar y saltar.
+ for(let x=280;x<worldW-250;x+=145+Math.random()*95)poops.push({x,y:ground()-19,got:false});
+ for(let x=1050;x<worldW-550;x+=1050)drinks.push({x,y:ground()-28,got:false});
+ const enemyStep=level===1?470:390;
+ for(let x=620;x<worldW-300;x+=enemyStep)sofis.push({x,y:ground()-68,alive:true,dir:Math.random()<.5?-1:1});
 }
 resetLevel();player.y=ground()-64;
 function say(t){const el=document.getElementById('message');el.textContent=t;el.style.display='block';toast=100}
@@ -172,8 +183,14 @@ function draw(){
  for(let x=Math.floor((camera-30)/52)*52;x<camera+W+60;x+=52){ctx.strokeStyle='#318c43';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,ground()+1);ctx.lineTo(x-4,ground()-7);ctx.moveTo(x+4,ground()+1);ctx.lineTo(x+9,ground()-8);ctx.stroke();if(Math.floor(x/52)%3===0){ctx.fillStyle='#ffdc58';ctx.beginPath();ctx.arc(x+19,ground()-5,3,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x+19,ground()-10,2,0,7);ctx.fill()}}
  // Árboles estilizados, troncos y copas con volumen
  for(let x=170;x<worldW;x+=430){let tx=x;ctx.fillStyle='#80502e';ctx.fillRect(tx,ground()-104,17,105);ctx.fillStyle='#9b6838';ctx.fillRect(tx+4,ground()-98,4,91);for(let j=0;j<5;j++){let ox=(j%3)*24-12,oy=Math.floor(j/3)*24;ctx.fillStyle=['#269b51','#36b85b','#168849'][j%3];ctx.beginPath();ctx.arc(tx+8+ox,ground()-112+oy,25,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#14713f';ctx.lineWidth=2;ctx.stroke()}}
- // plataformas flotantes con borde de pasto
- for(let x=360;x<worldW-500;x+=620){let py=ground()-125-(Math.floor(x/620)%2)*35;rounded(x,py,128,17,6,'#a6e95c');rounded(x,py+10,128,21,5,'#a96837');ctx.fillStyle='#d28b4c';for(let q=0;q<4;q++)ctx.fillRect(x+12+q*29,py+14,13,12)}
+ // Plataformas que coinciden exactamente con las superficies de aterrizaje.
+ platforms.forEach(p=>{
+   rounded(p.x,p.y,p.w,p.h,6,'#a96837');
+   rounded(p.x,p.y-5,p.w,11,5,'#a6e95c');
+   ctx.fillStyle='#d28b4c';
+   for(let q=0;q<4;q++)ctx.fillRect(p.x+12+q*36,p.y+7,15,8);
+   ctx.strokeStyle='#7b4a2c';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p.x+8,p.y+15);ctx.lineTo(p.x+p.w-8,p.y+15);ctx.stroke();
+ })
  // Coleccionables y enemigos
  poops.forEach(p=>{if(!p.got)drawPoop(p.x,p.y+7)});
  drinks.forEach(d=>{if(!d.got)drawDrink(d.x,d.y)});
@@ -192,12 +209,24 @@ function update(){
  let speed=power>0?7.2:4.4;
  player.vx=0;if(keys.left){player.vx=-speed;player.face=-1}if(keys.right){player.vx=speed;player.face=1}
  player.x+=player.vx;player.x=Math.max(0,Math.min(worldW-player.w,player.x));
+ const previousBottom=player.y+player.h;
  player.vy+=.65;player.y+=player.vy;
- if(player.y+player.h>=ground()){player.y=ground()-player.h;player.vy=0;player.onGround=true}else player.onGround=false;
+ player.onGround=false;
+ // Aterrizaje desde arriba en cualquier escalón; se puede atravesar desde abajo.
+ for(const p of platforms){
+   const overlaps=player.x+player.w>p.x+5&&player.x<p.x+p.w-5;
+   const bottom=player.y+player.h;
+   if(overlaps&&player.vy>=0&&previousBottom<=p.y+3&&bottom>=p.y){
+     player.y=p.y-player.h;player.vy=0;player.onGround=true;break;
+   }
+ }
+ if(!player.onGround&&player.y+player.h>=ground()){
+   player.y=ground()-player.h;player.vy=0;player.onGround=true;
+ }
  poops.forEach(p=>{if(!p.got&&Math.abs((player.x+19)-p.x)<30&&Math.abs((player.y+32)-p.y)<44){p.got=true;score++;if(score%10===0)say(score>=30?'¡SÚPER PAPOI!':'¡PAPOI!')}});
  drinks.forEach(d=>{if(!d.got&&Math.abs(player.x-d.x)<35&&Math.abs(player.y-d.y)<50){d.got=true;power=480;say('¡PODER MONSTER!')}});
  if(power>0)power--;
- sofis.forEach(s=>{if(!s.alive)return;s.x+=s.dir*.8;if(Math.abs(player.x-s.x)<37&&Math.abs(player.y-s.y)<55){if(player.vy>1&&player.y+player.h-12<s.y+30){s.alive=false;player.vy=-10;say('¡SOFI SUPERADA!')}else{player.x=Math.max(0,player.x-70);player.vy=-4;say('¡CUIDADO CON SOFI!')}}});
+ sofis.forEach(s=>{if(!s.alive)return;s.x+=s.dir*(level===1?1.05:1.25);if(Math.abs(player.x-s.x)<37&&Math.abs(player.y-s.y)<55){if(player.vy>1&&player.y+player.h-12<s.y+30){s.alive=false;player.vy=-10;say('¡SOFI SUPERADA!')}else{player.x=Math.max(0,player.x-70);player.vy=-4;say('¡CUIDADO CON SOFI!')}}});
  if(player.x>bedX-25){win=true;say('¡NIVEL '+level+' COMPLETADO! 🛏️');setTimeout(()=>{if(win){level++;win=false;score=0;resetLevel();say('NIVEL '+level)}},1600)}
  camera=Math.max(0,Math.min(worldW-W,player.x-W*.36));
  document.getElementById('score').textContent='💩 '+score;
@@ -206,7 +235,7 @@ function update(){
  if(toast>0){toast--;if(toast===0)document.getElementById('message').style.display='none'}
 }
 function loop(){update();draw();requestAnimationFrame(loop)}loop();
-function jump(){if(player.onGround&&!gameOver&&!win){player.vy=-13;player.onGround=false}}
+function jump(){if(player.onGround&&!gameOver&&!win){player.vy=-14.2;player.onGround=false}}
 addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp',' ','a','d','w'].includes(e.key))e.preventDefault();if(e.key==='ArrowLeft'||e.key==='a')keys.left=true;if(e.key==='ArrowRight'||e.key==='d')keys.right=true;if(e.key==='ArrowUp'||e.key==='w'||e.key===' ')jump()});
 addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='a')keys.left=false;if(e.key==='ArrowRight'||e.key==='d')keys.right=false});
 function bind(id,k){let b=document.getElementById(id);b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true;b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))}
