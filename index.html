@@ -81,6 +81,9 @@ const ciroSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="256" height="384
 <!-- yeso brazo derecho -->
 <path d="M171 157q17-4 25 14l15 69q4 19-12 24-17 5-23-13l-16-67q-5-19 11-27z" fill="url(#cast)" stroke="#77756d" stroke-width="5"/>
 <path d="M174 171q15 8 28-1m-25 18q14 8 30 0m-25 20q14 8 31 0m-26 19q14 7 31-1m-25 19q12 7 28-1" fill="none" stroke="#c5c1b7" stroke-width="5"/>
+<path d="M177 166q8 8 18 5M181 184l18 1m-14 18 18 2m-14 18 18 2m-13 17 17 1" fill="none" stroke="#fffef8" stroke-width="2.2" opacity=".82"/>
+<path d="M181 174l4 4m7 8 4 4m-8 13 4 4m7 10 4 4m-7 11 4 4" fill="none" stroke="#b5b1a8" stroke-width="1.5" opacity=".65"/>
+<path d="M173 165q-7 24 4 49" fill="none" stroke="#fff" stroke-width="3" opacity=".55"/>
 <path d="M174 158q9-9 20-2l8 8q-13 7-25 3z" fill="#fffdf4" stroke="#aaa79f" stroke-width="3"/>
 <!-- cuello y orejas -->
 <path d="M111 107h38v54q-18 15-38 0z" fill="url(#skin)" stroke="#754638" stroke-width="4"/>
@@ -99,7 +102,7 @@ const ciroSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="256" height="384
 <path d="M135 112l-5 17 10 2" fill="none" stroke="#a95e50" stroke-width="4" stroke-linecap="round"/>
 <path d="M119 143q17 13 34-1" fill="none" stroke="#783f3c" stroke-width="5" stroke-linecap="round"/>
 <ellipse cx="96" cy="133" rx="10" ry="6" fill="#e9877e" opacity=".35"/><ellipse cx="169" cy="133" rx="10" ry="6" fill="#e9877e" opacity=".35"/>
-<g fill="none" stroke-linecap="round"><path d="M91 27q9-12 19-8M123 12q9-9 18-3M157 13q9-4 15 5M82 58q-5-9 2-17" stroke="#777184" stroke-width="4" opacity=".7"/><path d="M96 169q-4 37 2 70m61-70q-6 34-2 67" stroke="#f2f5f5" stroke-width="3" opacity=".55"/><path d="M91 264q39 10 82 0" stroke="#405866" stroke-width="3" opacity=".7"/></g><path d="M113 198q15 9 30 0" fill="none" stroke="#d9e2e5" stroke-width="3" opacity=".8"/>
+<g fill="none" stroke-linecap="round"><path d="M91 27q9-12 19-8M123 12q9-9 18-3M157 13q9-4 15 5M82 58q-5-9 2-17" stroke="#777184" stroke-width="4" opacity=".7"/><path d="M105 18q7-8 13-5m18-3q8-5 15 1m17 9q7 1 10 8M91 49q5-9 12-10m42 2q8-7 15 0" stroke="#91899d" stroke-width="2.5" opacity=".7"/><path d="M96 169q-4 37 2 70m61-70q-6 34-2 67" stroke="#f2f5f5" stroke-width="3" opacity=".55"/><path d="M91 264q39 10 82 0" stroke="#405866" stroke-width="3" opacity=".7"/></g><path d="M113 198q15 9 30 0" fill="none" stroke="#d9e2e5" stroke-width="3" opacity=".8"/>
 </svg>`;
 const sofiSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="256" height="384" viewBox="0 0 256 384">
 <defs>
@@ -154,13 +157,19 @@ function drawCiroFallback(x,y){
  ctx.restore();
 }
 function drawCiro(x,y){
- const bob=player.onGround&&Math.abs(player.vx)>.1?Math.sin(performance.now()*.018)*2:Math.sin(performance.now()*.004);
- if(ciroSprite.complete&&ciroSprite.naturalWidth){ctx.save();ctx.translate(x+19,y+64+bob);ctx.scale(player.face===-1?-0.43:0.43,0.43);ctx.drawImage(ciroSprite,-128,-384,256,384);ctx.restore();}
- else drawCiroFallback(x,y+bob);
+ const t=performance.now()/1000, moving=Math.abs(player.vx)>.1, airborne=!player.onGround;
+ const stride=moving&&player.onGround?Math.sin(t*13):0;
+ const bob=moving&&player.onGround?Math.abs(stride)*3.2:(airborne?0:Math.sin(t*3)*.7);
+ const lean=moving&&player.onGround?stride*.045:(airborne?(player.vy<0?-.055:.045):0);
+ const sx=airborne?0.415:(1+Math.abs(stride)*.012), sy=airborne?(player.vy<0?.455:.405):(1-Math.abs(stride)*.012);
+ if(ciroSprite.complete&&ciroSprite.naturalWidth){
+   ctx.save();ctx.translate(x+19,y+64+bob);ctx.rotate(lean);ctx.scale((player.face===-1?-1:1)*.43*sx,.43*sy);
+   ctx.drawImage(ciroSprite,-128,-384,256,384);ctx.restore();
+ } else drawCiroFallback(x,y+bob);
 }
 function drawSofi(x,y){
- const bob=Math.sin(performance.now()*.004+x*.02)*1.5;
- if(sofiSprite.complete&&sofiSprite.naturalWidth){ctx.save();ctx.translate(x+28,y+68+bob);ctx.scale(0.38,0.38);ctx.drawImage(sofiSprite,-128,-384,256,384);ctx.restore();}
+ const t=performance.now()/1000, bob=Math.sin(t*4+x*.018)*2.2, sway=Math.sin(t*3+x*.01)*.035;
+ if(sofiSprite.complete&&sofiSprite.naturalWidth){ctx.save();ctx.translate(x+28,y+68+bob);ctx.rotate(sway);ctx.scale(0.43,0.43);ctx.drawImage(sofiSprite,-128,-384,256,384);ctx.restore();}
  else {
   ctx.save();ctx.translate(x+27,y+67+bob);
   ctx.fillStyle='#171a2b55';ctx.beginPath();ctx.ellipse(0,2,21,5,0,0,Math.PI*2);ctx.fill();
