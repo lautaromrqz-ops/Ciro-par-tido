@@ -16,6 +16,20 @@ workflows:
         script: npx cap add android
       - name: Sync game into Android
         script: npx cap sync android
+      - name: Force Android game to landscape
+        script: |
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          path = "android/app/src/main/AndroidManifest.xml"
+          tree = ET.parse(path)
+          root = tree.getroot()
+          ns = "{http://schemas.android.com/apk/res/android}"
+          for activity in root.findall("application/activity"):
+              name = activity.get(ns + "name", "")
+              if name.endswith("MainActivity"):
+                  activity.set(ns + "screenOrientation", "landscape")
+          tree.write(path, encoding="utf-8", xml_declaration=True)
+          PY
       - name: Build debug APK
         script: |
           cd android
