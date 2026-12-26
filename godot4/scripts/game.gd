@@ -10,6 +10,9 @@ const GRAVITY := 1500.0
 
 var player: CharacterBody2D
 var camera: Camera2D
+var music_player: AudioStreamPlayer
+var sfx_player: AudioStreamPlayer
+var music_enabled := true
 var hud: CanvasLayer
 var stats_label: Label
 var message_label: Label
@@ -41,6 +44,69 @@ var boss_cooldown := 0.0
 var boss_hit_flash := 0.0
 var invulnerable := 0.0
 
+func _build_audio() -> void:
+	music_player = AudioStreamPlayer.new()
+	music_player.volume_db = -20.0
+	add_child(music_player)
+	sfx_player = AudioStreamPlayer.new()
+	sfx_player.volume_db = -8.0
+	add_child(sfx_player)
+	music_player.stream = _make_arcade_music()
+	music_player.play()
+
+func _make_arcade_music() -> AudioStreamWAV:
+	# Melodía chiptune original, suave y en bucle; generada localmente, sin archivos externos.
+	var rate := 22050
+	var seconds := 8.0
+	var count := int(rate * seconds)
+	var bytes := PackedByteArray()
+	bytes.resize(count * 2)
+	var notes := [261.63, 329.63, 392.0, 329.63, 293.66, 349.23, 440.0, 349.23]
+	for i in range(count):
+		var t := float(i) / float(rate)
+		var beat := int(t / 0.5) % notes.size()
+		var local_t := fmod(t, 0.5)
+		var envelope := minf(1.0, local_t * 18.0) * (0.72 + 0.28 * cos(local_t * PI))
+		var fundamental := sin(TAU * notes[beat] * t)
+		var harmony := sin(TAU * notes[beat] * 2.0 * t) * 0.22
+		var bass := sin(TAU * (notes[beat] * 0.5) * t) * 0.18
+		var sample := (fundamental * 0.55 + harmony + bass) * envelope * 0.22
+		bytes.encode_s16(i * 2, int(sample * 32767.0))
+	var wav := AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = rate
+	wav.stereo = false
+	wav.data = bytes
+	wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	wav.loop_begin = 0
+	wav.loop_end = count
+	return wav
+
+func _play_sfx(frequency: float, duration: float) -> void:
+	var rate := 22050
+	var count := int(rate * duration)
+	var bytes := PackedByteArray()
+	bytes.resize(count * 2)
+	for i in range(count):
+		var t := float(i) / float(rate)
+		var envelope := 1.0 - float(i) / float(count)
+		var sample := sin(TAU * frequency * t) * envelope * 0.28
+		bytes.encode_s16(i * 2, int(sample * 32767.0))
+	var wav := AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = rate
+	wav.data = bytes
+	sfx_player.stream = wav
+	sfx_player.play()
+
+func _toggle_music() -> void:
+	music_enabled = not music_enabled
+	if music_enabled:
+		music_player.play()
+		music_player.volume_db = -20.0
+	else:
+		music_player.stop()
+
 func _ready() -> void:
 	for action in ["move_left", "move_right", "jump"]:
 		if not InputMap.has_action(action):
@@ -51,6 +117,7 @@ func _ready() -> void:
 	_add_key("move_right", KEY_RIGHT)
 	_add_key("jump", KEY_SPACE)
 	_add_key("jump", KEY_UP)
+	_build_audio()
 	_build_player()
 	_build_hud()
 	_start_level(1)
@@ -95,6 +162,8 @@ func _build_hud() -> void:
 	stats_label.add_theme_font_size_override("font_size", 16)
 	stats_label.add_theme_color_override("font_color", Color.WHITE)
 	row.add_child(stats_label)
+	var music := _button("♫ ON", Vector2(744, 14), Vector2(118, 54))
+	music.pressed.connect(_toggle_music)
 	var pause := _button("Ⅱ", Vector2(874, 14), Vector2(70, 62))
 	pause.pressed.connect(_toggle_pause)
 	var shop := _button("TIENDA", Vector2(14, 90), Vector2(125, 48))
@@ -245,6 +314,7 @@ func _collect_items() -> void:
 		if player.global_position.distance_to(poop_items[i]) < 52:
 			poop_items.remove_at(i)
 			papois += 1
+			_play_sfx(720.0, 0.09)
 			points += 100
 			if papois % 10 == 0:
 				_show_message("¡PAPOI!", 1.5)
@@ -252,17 +322,20 @@ func _collect_items() -> void:
 		if player.global_position.distance_to(burger_items[i]) < 55:
 			burger_items.remove_at(i)
 			burgers += 1
+			_play_sfx(510.0, 0.16)
 			points += 250
 			_show_message("¡SÚPER PAPOI!", 1.6)
 	for i in range(heart_items.size() - 1, -1, -1):
 		if player.global_position.distance_to(heart_items[i]) < 52:
 			heart_items.remove_at(i)
 			lives = mini(lives + 1, 5)
+			_play_sfx(880.0, 0.2)
 			_show_message("¡VIDA EXTRA!", 1.4)
 	for i in range(monster_items.size() - 1, -1, -1):
 		if player.global_position.distance_to(monster_items[i]) < 52:
 			monster_items.remove_at(i)
 			monster_time = 8.0
+			_play_sfx(330.0, 0.28)
 			_show_message("MONSTER: ¡MÁS VELOCIDAD!", 1.5)
 
 func _update_enemies(delta: float) -> void:
