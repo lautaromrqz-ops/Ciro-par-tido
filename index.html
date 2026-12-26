@@ -13,7 +13,7 @@
 .pad{display:flex;gap:12px;pointer-events:auto}.ctrl{display:flex;align-items:center;justify-content:center;pointer-events:auto;border:3px solid #ffffffcc;border-radius:22px;background:linear-gradient(145deg,#554d8c,#252044);color:white;font-size:28px;font-weight:900;width:68px;height:68px;box-shadow:0 6px 0 #17132e,0 10px 18px #0005,inset 0 2px 5px #ffffff55;touch-action:none;user-select:none}
 #jump{width:86px;height:86px;border-radius:50%;background:linear-gradient(145deg,#ff8861,#df382e);font-size:17px;box-shadow:0 7px 0 #92251f,0 12px 20px #0005,inset 0 3px 8px #ffffff66}
 #message{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%) scale(.72);font-size:clamp(34px,9vw,76px);font-weight:1000;letter-spacing:1px;text-align:center;white-space:nowrap;color:#fff;background:linear-gradient(180deg,#fff9a6 0%,#ffe13d 22%,#ff8b20 52%,#f02f73 78%,#9c39dc 100%);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;-webkit-text-stroke:2px #fff7d6;filter:drop-shadow(0 3px 0 #a52e43) drop-shadow(0 7px 0 #51235e) drop-shadow(0 12px 15px #17102dbb);pointer-events:none;display:none;z-index:5;animation:papoiPop .58s cubic-bezier(.15,1.6,.35,1) both}#message::before{content:"✦  ✨  ✦";position:absolute;inset:-.55em -1em auto;font-size:.42em;letter-spacing:.35em;color:#fff3a1;-webkit-text-fill-color:#fff3a1;-webkit-text-stroke:0;filter:drop-shadow(0 2px 3px #d94c7b);animation:sparkle .8s ease-in-out infinite alternate}#message.super{font-size:clamp(29px,8vw,68px);background:linear-gradient(180deg,#fff 0%,#b8faff 18%,#50d9ff 42%,#9472ff 68%,#ff5ab7 100%);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;-webkit-text-stroke:2.5px #fff;filter:drop-shadow(0 3px 0 #3b4bc0) drop-shadow(0 8px 0 #52217d) drop-shadow(0 13px 18px #17102ddd)}@keyframes papoiPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.25) rotate(-8deg)}65%{opacity:1;transform:translate(-50%,-50%) scale(1.12) rotate(2deg)}100%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0)}}@keyframes sparkle{from{transform:translateY(0) scale(.9);opacity:.7}to{transform:translateY(-8px) scale(1.1);opacity:1}}
-#musicToggle{position:fixed;top:12px;right:12px;z-index:30;border:1px solid #ffffff99;border-radius:20px;padding:7px 11px;background:linear-gradient(145deg,#293b54,#18263b);color:#fff;font-weight:800;font-size:11px;letter-spacing:.3px;box-shadow:0 3px 8px #0005;touch-action:manipulation}
+#pauseToggle{position:fixed;top:49px;right:12px;z-index:32;border:1px solid #ffffffaa;border-radius:12px;padding:8px 13px;background:linear-gradient(145deg,#3d5278,#202b49);color:#fff;font-weight:900;font-size:12px;box-shadow:0 4px 0 #111a32,0 7px 14px #0005;touch-action:manipulation}\n#pauseOverlay{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:#080b19b8;backdrop-filter:blur(5px)}#pauseOverlay.show{display:flex}.pauseCard{width:min(86vw,340px);padding:25px 20px;border:2px solid #c5e8ff;border-radius:22px;background:linear-gradient(155deg,#303b69,#171a35);box-shadow:0 18px 55px #000b;text-align:center}.pauseCard h2{margin:0 0 8px;font-size:32px;color:#fff1a8;text-shadow:0 3px #5a376e}.pauseCard p{margin:0 0 18px;color:#e4e8ff}.pauseCard button{border:0;border-radius:12px;padding:12px 22px;background:linear-gradient(145deg,#75e58b,#249b59);color:#102b1b;font-weight:1000;font-size:16px;box-shadow:0 4px 0 #17643a;touch-action:manipulation}\n#musicToggle{position:fixed;top:12px;right:12px;z-index:30;border:1px solid #ffffff99;border-radius:20px;padding:7px 11px;background:linear-gradient(145deg,#293b54,#18263b);color:#fff;font-weight:800;font-size:11px;letter-spacing:.3px;box-shadow:0 3px 8px #0005;touch-action:manipulation}
 
 #shopToggle{position:fixed;top:49px;left:12px;z-index:31;border:1px solid #fff9;border-radius:12px;padding:8px 12px;background:linear-gradient(145deg,#8a5425,#563016);color:#fff;font-weight:900;font-size:12px;box-shadow:0 4px 0 #38200f;touch-action:manipulation}
 #shopPanel{position:fixed;z-index:40;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:min(92vw,440px);max-height:76vh;overflow:auto;padding:16px;border:2px solid #ffe2a0;border-radius:18px;background:linear-gradient(155deg,#302746,#17182d);box-shadow:0 18px 55px #000b;display:none}
@@ -37,7 +37,7 @@
 <div id="hint">← → moverte · ESPACIO / ↑ saltar · en el celular usá los botones</div>
 <div id="message"></div>
 <button id="newGame">NUEVO JUEGO</button>
-<button id="musicToggle" aria-label="Activar o desactivar música">♫ MÚSICA: OFF</button>
+<button id="musicToggle" aria-label="Activar o desactivar música">♫ MÚSICA: OFF</button>\n<button id="pauseToggle" aria-label="Pausar juego" aria-pressed="false">Ⅱ PAUSA</button>\n<div id="pauseOverlay" role="dialog" aria-modal="true" aria-label="Juego pausado"><div class="pauseCard"><h2>⏸ PAUSA</h2><p>Tomate un respiro. Ciro te espera.</p><button id="resumeGame">▶ CONTINUAR</button></div></div>
 <button id="shopToggle">🛍️ TIENDA</button>
 <section id="shopPanel" aria-label="Tienda de accesorios"><div class="shopHead"><strong>🛍️ TIENDA DE CIRO</strong><button class="shopClose" id="shopClose">CERRAR ✕</button></div><div id="shopBalance"></div><div class="shopGrid" id="shopGrid"></div></section>
 <div id="controls"><div class="pad"><button class="ctrl" id="left">◀</button><button class="ctrl" id="right">▶</button></div><button class="ctrl" id="jump">SALTAR</button></div>
@@ -129,7 +129,7 @@ function resize(){W=innerWidth;H=innerHeight;const scale=dpr*arcadeScale;canvas.
 addEventListener('resize',resize);resize();
 const keys={left:false,right:false}, ground=()=>H-92;
 let player={x:100,y:0,vx:0,vy:0,w:44,h:66,onGround:false,face:1};
-let camera=0,score=0,level=1,power=0,toast=0,gameOver=false,win=false,lives=3,maxLives=3,invulnerable=0;
+let camera=0,score=0,level=1,power=0,toast=0,gameOver=false,win=false,paused=false,lives=3,maxLives=3,invulnerable=0;
 let fartParticles=[];
 function emitFart(){
  // El humo nace de la zona de la cintura/centro del cuerpo, nunca de los pies.
@@ -812,9 +812,9 @@ function update(){
  document.getElementById('power').textContent=power>0?'⚡ '+Math.ceil(power/60)+'s':'';
  if(toast>0){toast--;if(toast===0)document.getElementById('message').style.display='none'}
 }
-function loop(){update();draw();requestAnimationFrame(loop)}loop();
+function loop(){update();draw();requestAnimationFrame(loop)}loop();\nfunction setPaused(on){if(gameOver||win)on=false;paused=on;keys.left=false;keys.right=false;document.getElementById("pauseOverlay").classList.toggle("show",paused);const b=document.getElementById("pauseToggle");b.textContent=paused?"▶ SEGUIR":"Ⅱ PAUSA";b.setAttribute("aria-pressed",String(paused));b.setAttribute("aria-label",paused?"Continuar juego":"Pausar juego");}\ndocument.getElementById("pauseToggle").addEventListener("click",()=>setPaused(!paused));\ndocument.getElementById("resumeGame").addEventListener("click",()=>setPaused(false));
 function newGame(){
- level=1;score=0;power=0;toast=0;gameOver=false;win=false;lives=3;invulnerable=90;updateCoinHud();
+ level=1;score=0;power=0;toast=0;gameOver=false;win=false;paused=false;setPaused(false);lives=3;invulnerable=90;updateCoinHud();
  keys.left=false;keys.right=false;
  document.getElementById('message').style.display='none';
  updateLivesHud();
@@ -825,8 +825,8 @@ function newGame(){
 }
 document.getElementById('newGame').addEventListener('click',newGame);
 function jump(){if(player.onGround&&!gameOver&&!win){player.vy=-14.2;player.onGround=false;emitFart();playSfx('jump')}}
-addEventListener('keydown',e=>{ensureAudio();if(musicEnabled)startMusic();if(['ArrowLeft','ArrowRight','ArrowUp',' ','a','d','w'].includes(e.key))e.preventDefault();if(e.key==='ArrowLeft'||e.key==='a')keys.left=true;if(e.key==='ArrowRight'||e.key==='d')keys.right=true;if(e.key==='ArrowUp'||e.key==='w'||e.key===' ')jump()});
-addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='a')keys.left=false;if(e.key==='ArrowRight'||e.key==='d')keys.right=false});
+addEventListener('keydown',e=>{if(e.key==='p'||e.key==='P'){e.preventDefault();setPaused(!paused);return;}if(paused)return;ensureAudio();if(musicEnabled)startMusic();if(['ArrowLeft','ArrowRight','ArrowUp',' ','a','d','w'].includes(e.key))e.preventDefault();if(e.key==='ArrowLeft'||e.key==='a')keys.left=true;if(e.key==='ArrowRight'||e.key==='d')keys.right=true;if(e.key==='ArrowUp'||e.key==='w'||e.key===' ')jump()});
+addEventListener('keyup',e=>{if(paused)return;if(e.key==='ArrowLeft'||e.key==='a')keys.left=false;if(e.key==='ArrowRight'||e.key==='d')keys.right=false});
 function bind(id,k){let b=document.getElementById(id);b.addEventListener('pointerdown',e=>{ensureAudio();if(musicEnabled)startMusic();e.preventDefault();keys[k]=true;b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))}
 bind('left','left');bind('right','right');document.getElementById('jump').addEventListener('pointerdown',e=>{ensureAudio();if(musicEnabled)startMusic();e.preventDefault();jump()});
 })();
