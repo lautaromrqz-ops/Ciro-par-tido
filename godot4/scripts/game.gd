@@ -1,246 +1,546 @@
 extends Node2D
 
 const PLAYER_SCRIPT = preload("res://scripts/ciro.gd")
-const LEVEL_LENGTH := 5200.0
+const VIEW_W := 960.0
+const VIEW_H := 720.0
 const GROUND_Y := 610.0
+const LEVEL_LENGTH := 3200.0
+const GRAVITY := 1500.0
 
 var player: CharacterBody2D
 var camera: Camera2D
 var hud: CanvasLayer
+var stats_label: Label
+var message_label: Label
 var level := 1
-var collected := 0
 var lives := 3
+var papois := 0
+var burgers := 0
+var points := 0
+var monster_time := 0.0
 var paused := false
-var message_timer := 0.0
-var message := "¡A juntar papois!"
-var poop_positions: Array[Vector2] = []
-var burger_positions: Array[Vector2] = []
+var shop_open := false
+var game_over := false
+var message_time := 0.0
+var message_text := ""
+var poop_items: Array[Vector2] = []
+var burger_items: Array[Vector2] = []
+var heart_items: Array[Vector2] = []
+var monster_items: Array[Vector2] = []
 var platforms: Array[Rect2] = []
+var enemies: Array[Vector2] = []
+var enemy_dirs: Array[float] = []
+var enemy_alive: Array[bool] = []
+var solids: Array[StaticBody2D] = []
+var boss_active := false
+var boss_hp := 4
+var boss_position := Vector2.ZERO
+var boss_cooldown := 0.0
+var boss_hit_flash := 0.0
+var invulnerable := 0.0
 
 func _ready() -> void:
-	_build_level()
+	InputMap.add_action("move_left")
+	InputMap.add_action("move_right")
+	InputMap.add_action("jump")
 	_build_player()
 	_build_hud()
-	queue_redraw()
-
-func _build_level() -> void:
-	platforms = [
-		Rect2(520, 490, 250, 28), Rect2(930, 420, 240, 28),
-		Rect2(1390, 485, 280, 28), Rect2(1840, 390, 250, 28),
-		Rect2(2310, 470, 300, 28), Rect2(2820, 390, 260, 28),
-		Rect2(3300, 470, 300, 28), Rect2(3780, 380, 270, 28),
-		Rect2(4250, 470, 300, 28), Rect2(4700, 390, 250, 28)
-	]
-	poop_positions.clear()
-	for i in range(38):
-		poop_positions.append(Vector2(330 + i * 128.0, 560 if i % 3 else 440))
-	burger_positions = [Vector2(1100, 375), Vector2(2480, 425), Vector2(3920, 335)]
-	_add_solid(Rect2(0, GROUND_Y, LEVEL_LENGTH, 110))
-	for platform in platforms:
-		_add_solid(platform)
-
-func _add_solid(area: Rect2) -> void:
-	var body := StaticBody2D.new()
-	body.position = area.position + area.size / 2.0
-	var collision := CollisionShape2D.new()
-	var shape := RectangleShape2D.new()
-	shape.size = area.size
-	collision.shape = shape
-	body.add_child(collision)
-	add_child(body)
+	_start_level(1)
 
 func _build_player() -> void:
 	player = CharacterBody2D.new()
 	player.set_script(PLAYER_SCRIPT)
-	player.position = Vector2(160, GROUND_Y - 70)
+	player.position = Vector2(120, GROUND_Y - 60)
 	add_child(player)
-	var shape := CollisionShape2D.new()
+	var collision := CollisionShape2D.new()
 	var capsule := CapsuleShape2D.new()
-	capsule.radius = 23
+	capsule.radius = 21
 	capsule.height = 112
-	shape.shape = capsule
-	shape.position.y = -1
-	player.add_child(shape)
+	collision.shape = capsule
+	player.add_child(collision)
 	camera = Camera2D.new()
 	camera.position_smoothing_enabled = true
-	camera.position_smoothing_speed = 5.0
+	camera.position_smoothing_speed = 6.0
 	camera.limit_left = 0
-	camera.limit_right = int(LEVEL_LENGTH)
 	camera.limit_top = 0
-	camera.limit_bottom = 720
+	camera.limit_bottom = int(VIEW_H)
 	player.add_child(camera)
 	camera.make_current()
 
 func _build_hud() -> void:
 	hud = CanvasLayer.new()
 	add_child(hud)
-	var panel := PanelContainer.new()
-	panel.position = Vector2(22, 18)
-	panel.add_theme_stylebox_override("panel", _panel_style(Color(0.025, 0.09, 0.16, 0.82)))
-	hud.add_child(panel)
-	var stats := HBoxContainer.new()
-	stats.add_theme_constant_override("separation", 26)
-	panel.add_child(stats)
-	for label_text in ["NIVEL 1 / 30", "♥ ♥ ♥", "🍔 0", "💩 0"]:
-		var label := Label.new()
-		label.text = label_text
-		label.add_theme_font_size_override("font_size", 23)
-		label.add_theme_color_override("font_color", Color.WHITE)
-		stats.add_child(label)
-		label.name = "Stat" + str(stats.get_child_count())
-	var pause := Button.new()
-	pause.text = "Ⅱ  PAUSA"
-	pause.position = Vector2(1090, 20)
-	pause.custom_minimum_size = Vector2(160, 58)
+	var top := PanelContainer.new()
+	top.position = Vector2(14, 12)
+	top.add_theme_stylebox_override("panel", _panel_style(Color("#10213bdc")))
+	hud.add_child(top)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 24)
+	top.add_child(row)
+	stats_label = Label.new()
+	stats_label.add_theme_font_size_override("font_size", 22)
+	stats_label.add_theme_color_override("font_color", Color.WHITE)
+	row.add_child(stats_label)
+	var pause := _button("Ⅱ", Vector2(874, 14), Vector2(70, 62))
 	pause.pressed.connect(_toggle_pause)
-	hud.add_child(pause)
-	var left := _make_touch_button("◀", Vector2(36, 590), "move_left")
-	var right := _make_touch_button("▶", Vector2(150, 590), "move_right")
-	var jump_button := _make_touch_button("SALTAR", Vector2(1080, 570), "jump")
-	left.custom_minimum_size = Vector2(100, 90)
-	right.custom_minimum_size = Vector2(100, 90)
-	jump_button.custom_minimum_size = Vector2(160, 120)
-
-func _make_touch_button(caption: String, pos: Vector2, action: String) -> Button:
-	var button := Button.new()
-	button.text = caption
-	button.position = pos
-	button.custom_minimum_size = Vector2(100, 90)
-	button.add_theme_font_size_override("font_size", 25)
-	button.button_down.connect(func(): Input.action_press(action))
-	button.button_up.connect(func(): Input.action_release(action))
-	hud.add_child(button)
-	return button
-
-func _panel_style(color: Color) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = color
-	style.corner_radius_top_left = 18
-	style.corner_radius_top_right = 18
-	style.corner_radius_bottom_left = 18
-	style.corner_radius_bottom_right = 18
-	style.content_margin_left = 18
-	style.content_margin_right = 18
-	style.content_margin_top = 10
-	style.content_margin_bottom = 10
-	return style
-
-func _physics_process(delta: float) -> void:
-	if paused:
-		return
-	if message_timer > 0:
-		message_timer -= delta
-	for i in range(poop_positions.size() - 1, -1, -1):
-		if player.global_position.distance_to(poop_positions[i]) < 58:
-			poop_positions.remove_at(i)
-			collected += 1
-			_show_message("¡PAPOI!")
-	for i in range(burger_positions.size() - 1, -1, -1):
-		if player.global_position.distance_to(burger_positions[i]) < 58:
-			burger_positions.remove_at(i)
-			collected += 5
-			_show_message("¡SÚPER PAPOI!")
-	if player.position.x > LEVEL_LENGTH - 120:
-		level = mini(level + 1, 30)
-		player.position = Vector2(120, GROUND_Y - 70)
-		_show_message("NIVEL " + str(level) + " / 30")
-		queue_redraw()
+	var shop := _button("TIENDA", Vector2(14, 90), Vector2(125, 48))
+	shop.pressed.connect(_toggle_shop)
+	message_label = Label.new()
+	message_label.position = Vector2(250, 105)
+	message_label.size = Vector2(460, 72)
+	message_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	message_label.add_theme_font_size_override("font_size", 38)
+	message_label.add_theme_color_override("font_color", Color("#fff4a8"))
+	message_label.add_theme_color_override("font_outline_color", Color("#43251d"))
+	message_label.add_theme_constant_override("outline_size", 7)
+	hud.add_child(message_label)
+	var left := _button("◀", Vector2(32, 604), Vector2(94, 88))
+	left.button_down.connect(func(): Input.action_press("move_left"))
+	left.button_up.connect(func(): Input.action_release("move_left"))
+	var right := _button("▶", Vector2(138, 604), Vector2(94, 88))
+	right.button_down.connect(func(): Input.action_press("move_right"))
+	right.button_up.connect(func(): Input.action_release("move_right"))
+	var jump := _button("A", Vector2(812, 590), Vector2(112, 112))
+	jump.button_down.connect(func(): Input.action_press("jump"))
+	jump.button_up.connect(func(): Input.action_release("jump"))
 	_update_hud()
 
-func _show_message(text_value: String) -> void:
-	message = text_value
-	message_timer = 1.5
+func _button(caption: String, pos: Vector2, dimensions: Vector2) -> Button:
+	var b := Button.new()
+	b.text = caption
+	b.position = pos
+	b.custom_minimum_size = dimensions
+	b.add_theme_font_size_override("font_size", 25)
+	b.add_theme_color_override("font_color", Color.WHITE)
+	b.add_theme_stylebox_override("normal", _panel_style(Color("#24365ee8")))
+	b.add_theme_stylebox_override("pressed", _panel_style(Color("#e35b3f")))
+	hud.add_child(b)
+	return b
+
+func _panel_style(color: Color) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = color
+	s.border_color = Color("#dce8f5")
+	s.set_border_width_all(3)
+	s.set_corner_radius_all(18)
+	s.content_margin_left = 12
+	s.content_margin_right = 12
+	s.content_margin_top = 8
+	s.content_margin_bottom = 8
+	return s
+
+func _start_level(number: int) -> void:
+	level = clampi(number, 1, 30)
+	for body in solids:
+		if is_instance_valid(body):
+			body.queue_free()
+	solids.clear()
+	platforms.clear()
+	poop_items.clear()
+	burger_items.clear()
+	heart_items.clear()
+	monster_items.clear()
+	enemies.clear()
+	enemy_dirs.clear()
+	enemy_alive.clear()
+	boss_active = level == 30
+	boss_hp = 4
+	boss_cooldown = 0.0
+	boss_hit_flash = 0.0
+	var rng := RandomNumberGenerator.new()
+	rng.seed = level * 92831 + 771
+	_add_solid(Rect2(0, GROUND_Y, LEVEL_LENGTH, 120))
+	for i in range(9):
+		var x := 430.0 + i * 300.0 + rng.randf_range(-45, 45)
+		var y := 485.0 - float((i + level) % 3) * 48.0
+		var p := Rect2(x, y, rng.randf_range(175, 245), 28)
+		platforms.append(p)
+		_add_solid(p)
+	for i in range(24 + level):
+		var x := 300.0 + i * 112.0
+		var y := GROUND_Y - 48 if i % 4 != 1 else GROUND_Y - 150
+		poop_items.append(Vector2(x, y))
+	for i in range(3 + int(level / 4)):
+		burger_items.append(Vector2(700.0 + i * 700.0, GROUND_Y - 150.0 if i % 2 == 0 else GROUND_Y - 205.0))
+	if level % 2 == 0:
+		heart_items.append(Vector2(LEVEL_LENGTH * 0.55, GROUND_Y - 165))
+	if level % 2 == 1:
+		monster_items.append(Vector2(LEVEL_LENGTH * 0.72, GROUND_Y - 48))
+	for i in range(3 + int(level / 3)):
+		enemies.append(Vector2(620.0 + i * 560.0, GROUND_Y - 42))
+		enemy_dirs.append(1.0 if i % 2 == 0 else -1.0)
+		enemy_alive.append(true)
+	if boss_active:
+		boss_position = Vector2(LEVEL_LENGTH - 245, GROUND_Y - 90)
+	player.position = Vector2(110, GROUND_Y - 65)
+	player.velocity = Vector2.ZERO
+	camera.limit_right = int(LEVEL_LENGTH)
+	_show_message("NIVEL %d / 30" % level, 1.8)
+	_update_hud()
+	queue_redraw()
+
+func _add_solid(area: Rect2) -> void:
+	var body := StaticBody2D.new()
+	body.position = area.position + area.size / 2.0
+	var shape_node := CollisionShape2D.new()
+	var shape := RectangleShape2D.new()
+	shape.size = area.size
+	shape_node.shape = shape
+	body.add_child(shape_node)
+	add_child(body)
+	solids.append(body)
+
+func _physics_process(delta: float) -> void:
+	if paused or shop_open or game_over:
+		return
+	if monster_time > 0:
+		monster_time = maxf(0, monster_time - delta)
+	if message_time > 0:
+		message_time -= delta
+		message_label.text = message_text
+	else:
+		message_label.text = ""
+	if invulnerable > 0:
+		invulnerable -= delta
+	if boss_cooldown > 0:
+		boss_cooldown -= delta
+	if boss_hit_flash > 0:
+		boss_hit_flash -= delta
+	_collect_items()
+	_update_enemies(delta)
+	_update_boss()
+	if player.position.y > VIEW_H + 180:
+		_lose_life()
+	if player.position.x >= LEVEL_LENGTH - 70:
+		if level < 30:
+			_start_level(level + 1)
+		else:
+			if not boss_active:
+				_win_game()
+	_update_hud()
+	queue_redraw()
+
+func _collect_items() -> void:
+	for i in range(poop_items.size() - 1, -1, -1):
+		if player.global_position.distance_to(poop_items[i]) < 52:
+			poop_items.remove_at(i)
+			papois += 1
+			points += 100
+			if papois % 10 == 0:
+				_show_message("¡PAPOI!", 1.5)
+	for i in range(burger_items.size() - 1, -1, -1):
+		if player.global_position.distance_to(burger_items[i]) < 55:
+			burger_items.remove_at(i)
+			burgers += 1
+			points += 250
+			_show_message("¡SÚPER PAPOI!", 1.6)
+	for i in range(heart_items.size() - 1, -1, -1):
+		if player.global_position.distance_to(heart_items[i]) < 52:
+			heart_items.remove_at(i)
+			lives = mini(lives + 1, 5)
+			_show_message("¡VIDA EXTRA!", 1.4)
+	for i in range(monster_items.size() - 1, -1, -1):
+		if player.global_position.distance_to(monster_items[i]) < 52:
+			monster_items.remove_at(i)
+			monster_time = 8.0
+			_show_message("MONSTER: ¡MÁS VELOCIDAD!", 1.5)
+
+func _update_enemies(delta: float) -> void:
+	for i in range(enemies.size()):
+		if not enemy_alive[i]:
+			continue
+		enemies[i].x += enemy_dirs[i] * (70.0 + level * 3.0) * delta
+		if enemies[i].x < 500.0 + i * 530.0 - 115:
+			enemy_dirs[i] = 1.0
+		if enemies[i].x > 740.0 + i * 530.0 + 115:
+			enemy_dirs[i] = -1.0
+		if player.global_position.distance_to(enemies[i]) < 48:
+			if player.velocity.y > 100 and player.global_position.y < enemies[i].y - 4:
+				enemy_alive[i] = false
+				player.velocity.y = -390
+				points += 300
+			else:
+				_lose_life()
+
+func _update_boss() -> void:
+	if not boss_active or boss_hp <= 0:
+		return
+	if player.global_position.distance_to(boss_position) < 100 and boss_cooldown <= 0:
+		if player.velocity.y > 100 and player.global_position.y < boss_position.y - 25:
+			boss_hp -= 1
+			boss_cooldown = 0.8
+			boss_hit_flash = 0.25
+			player.velocity.y = -440
+			points += 1000
+			_show_message("¡GOLPE A SOFÍA!  %d/4" % (4 - boss_hp), 1.0)
+			if boss_hp <= 0:
+				_show_message("¡DERROTaste A LA JEFA FINAL!", 2.5)
+		else:
+			_lose_life()
+	if boss_hp <= 0 and player.position.x > LEVEL_LENGTH - 90:
+		_win_game()
+
+func _lose_life() -> void:
+	if invulnerable > 0:
+		return
+	lives -= 1
+	invulnerable = 1.5
+	player.velocity = Vector2(-220, -400)
+	_show_message("¡CUIDADO! PERDISTE UNA VIDA", 1.2)
+	if lives <= 0:
+		game_over = true
+		_show_end_dialog("FIN DEL JUEGO", "Te quedaste sin vidas. Puntos: %d" % points, true)
+
+func _show_end_dialog(title_text: String, body_text: String, can_retry: bool) -> void:
+	var dialog := ConfirmationDialog.new()
+	dialog.title = title_text
+	dialog.dialog_text = body_text
+	dialog.ok_button_text = "VOLVER A JUGAR"
+	dialog.cancel_button_text = "CERRAR"
+	hud.add_child(dialog)
+	dialog.confirmed.connect(func():
+		lives = 3
+		papois = 0
+		burgers = 0
+		points = 0
+		game_over = false
+		_start_level(1)
+	)
+	dialog.canceled.connect(func(): game_over = false)
+	dialog.popup_centered()
+
+func _win_game() -> void:
+	game_over = true
+	_show_end_dialog("¡LO LOGRASTE!", "¡Ciro llegó a la montaña de hamburguesas, Monster y su PC gamer! Puntos: %d" % points, true)
+
+func _show_message(text_value: String, duration: float) -> void:
+	message_text = text_value
+	message_time = duration
+	message_label.text = text_value
 
 func _update_hud() -> void:
-	var stats := hud.get_child(0).get_child(0)
-	stats.get_child(0).text = "NIVEL %d / 30" % level
-	stats.get_child(1).text = "♥ ".repeat(lives).strip_edges()
-	stats.get_child(2).text = "🍔 %d" % int(collected / 5)
-	stats.get_child(3).text = "💩 %d" % collected
+	if not is_instance_valid(stats_label):
+		return
+	var hearts := ""
+	for i in range(lives):
+		hearts += "♥ "
+	stats_label.text = "VIDAS: %d   %s     PUNTOS: %06d     NIVEL: %02d/30     💩 %d   🍔 %d" % [lives, hearts, points, level, papois, burgers]
 
 func _toggle_pause() -> void:
+	if game_over or shop_open:
+		return
 	paused = not paused
 	get_tree().paused = paused
 	if paused:
-		var popup := AcceptDialog.new()
-		popup.title = "PAUSA"
-		popup.dialog_text = "Juego en pausa"
-		popup.add_cancel_button("Volver")
-		popup.confirmed.connect(func(): _new_game())
-		popup.canceled.connect(func(): _resume())
-		hud.add_child(popup)
-		popup.popup_centered()
-	else:
+		var dialog := ConfirmationDialog.new()
+		dialog.process_mode = Node.PROCESS_MODE_ALWAYS
+		dialog.title = "PAUSA"
+		dialog.dialog_text = "¿Qué querés hacer?"
+		dialog.ok_button_text = "NUEVO JUEGO"
+		dialog.cancel_button_text = "SEGUIR"
+		hud.add_child(dialog)
+		dialog.confirmed.connect(func():
+			get_tree().paused = false
+			paused = false
+			lives = 3
+			papois = 0
+			burgers = 0
+			points = 0
+			_start_level(1)
+		)
+		dialog.canceled.connect(func():
+			get_tree().paused = false
+			paused = false
+		)
+		dialog.popup_centered()
+
+func _toggle_shop() -> void:
+	if paused or game_over:
+		return
+	shop_open = true
+	get_tree().paused = true
+	var dialog := AcceptDialog.new()
+	dialog.process_mode = Node.PROCESS_MODE_ALWAYS
+	dialog.title = "TIENDA DE CIRO"
+	dialog.dialog_text = "Hamburguesas disponibles: %d\nComprá una vida extra por 3 hamburguesas o una protección por 2." % burgers
+	dialog.add_cancel_button("VOLVER")
+	dialog.confirmed.connect(func():
+		if burgers >= 3 and lives < 5:
+			burgers -= 3
+			lives += 1
+			_show_message("¡VIDA COMPRADA!", 1.5)
+		elif burgers >= 2:
+			burgers -= 2
+			invulnerable = 8.0
+			_show_message("¡PROTECCIÓN ACTIVADA!", 1.5)
+		else:
+			_show_message("NO ALCANZAN LAS HAMBURGUESAS", 1.5)
+		_update_hud()
+	)
+	dialog.canceled.connect(func():
+		shop_open = false
 		get_tree().paused = false
-
-func _resume() -> void:
-	paused = false
-	get_tree().paused = false
-
-func _new_game() -> void:
-	get_tree().paused = false
-	get_tree().reload_current_scene()
+	)
+	dialog.confirmed.connect(func():
+		shop_open = false
+		get_tree().paused = false
+	)
+	hud.add_child(dialog)
+	dialog.popup_centered()
 
 func _draw() -> void:
-	var rect := get_viewport_rect()
-	var cam_x := camera.global_position.x if camera else 0.0
-	# Cielo con gradiente vertical
-	draw_rect(Rect2(cam_x - 700, 0, 2700, 720), Color("#69d5f2"))
-	draw_rect(Rect2(cam_x - 700, 300, 2700, 310), Color("#a9d989"))
-	# Sol y rayos suaves
-	draw_circle(Vector2(cam_x + 470, 135), 58, Color("#fff2a6"))
-	for i in range(7):
-		var x := cam_x - 500 + i * 220
-		_draw_tree(Vector2(x, 605), 0.65 if i % 2 == 0 else 0.85)
-	# Colinas lejanas
-	for i in range(8):
-		var x := cam_x - 700 + i * 390
-		draw_colored_polygon(PackedVector2Array([Vector2(x, 470), Vector2(x + 170, 330), Vector2(x + 390, 470)]), Color("#6ba879"))
-	# Suelo estratificado
-	draw_rect(Rect2(0, GROUND_Y, LEVEL_LENGTH, 110), Color("#805037"))
-	draw_rect(Rect2(0, GROUND_Y, LEVEL_LENGTH, 18), Color("#65a84d"))
-	draw_rect(Rect2(0, GROUND_Y + 18, LEVEL_LENGTH, 8), Color("#b6d96c"))
-	for i in range(120):
-		var x := fposmod(i * 83.0, LEVEL_LENGTH)
-		draw_line(Vector2(x, GROUND_Y + 26), Vector2(x + 14, GROUND_Y + 4), Color("#387c45"), 4)
-		draw_line(Vector2(x + 20, GROUND_Y + 26), Vector2(x + 30, GROUND_Y + 8), Color("#387c45"), 3)
-	# Plataformas con borde superior iluminado
+	var cx := camera.global_position.x if is_instance_valid(camera) else VIEW_W / 2
+	# Cielo azul arcade y skyline en capas
+	draw_rect(Rect2(cx - 600, 0, 1800, VIEW_H), Color("#1689ee"))
+	for i in range(16):
+		var bx := cx - 600 + i * 125
+		var bh := 115 + (i * 47 % 155)
+		draw_rect(Rect2(bx, 470 - bh, 94, bh), Color("#2476c6"))
+		for wy in range(3):
+			for wx in range(3):
+				draw_rect(Rect2(bx + 15 + wx * 24, 485 - bh + wy * 32, 11, 15), Color("#54a5ee"))
+	_draw_cloud(Vector2(cx - 320, 155))
+	_draw_cloud(Vector2(cx + 320, 210))
+	_draw_cloud(Vector2(cx + 650, 125))
+	for i in range(6):
+		var tx := cx - 420 + i * 185
+		_draw_tree(Vector2(tx, GROUND_Y))
+	# casa / valla decorativa
+	var house_x := floorf((cx - 450) / 720.0) * 720.0 + 100
+	_draw_house(Vector2(house_x, GROUND_Y))
+	# terreno y césped
+	draw_rect(Rect2(0, GROUND_Y, LEVEL_LENGTH, 120), Color("#713b2d"))
+	for row in range(3):
+		for col in range(105):
+			var bx := col * 32.0
+			var by := GROUND_Y + 22 + row * 32
+			draw_rect(Rect2(bx, by, 29, 29), Color("#98533c"))
+			draw_rect(Rect2(bx + 2, by + 2, 25, 24), Color("#a65c42"))
+			draw_line(Vector2(bx + 3, by + 25), Vector2(bx + 24, by + 25), Color("#6b382d"), 2)
+	# césped con borde pixelado
+	draw_rect(Rect2(0, GROUND_Y - 12, LEVEL_LENGTH, 18), Color("#287e28"))
+	draw_rect(Rect2(0, GROUND_Y - 15, LEVEL_LENGTH, 12), Color("#68d936"))
+	for i in range(200):
+		var gx := i * 17.0
+		draw_rect(Rect2(gx, GROUND_Y - 20 - (i % 3) * 2, 9, 7), Color("#83ef4b"))
+	# plataformas de ladrillo
 	for p in platforms:
-		draw_rect(p, Color("#70452f"))
-		draw_rect(Rect2(p.position.x, p.position.y, p.size.x, 9), Color("#82c95d"))
-		draw_rect(Rect2(p.position.x, p.position.y + 10, p.size.x, 5), Color("#a96c3c"))
-		for j in range(int(p.size.x / 48)):
-			draw_rect(Rect2(p.position.x + 8 + j * 48, p.position.y + 15, 25, 8), Color("#d28a4b"))
-	for p in poop_positions:
+		draw_rect(p, Color("#65362d"))
+		for y in range(2):
+			for x in range(int(p.size.x / 36)):
+				var ox := p.position.x + x * 36 + (18 if y == 1 else 0)
+				var oy := p.position.y + y * 13
+				draw_rect(Rect2(ox, oy, 33, 11), Color("#b95d3b"))
+				draw_rect(Rect2(ox + 3, oy + 2, 27, 6), Color("#d8794d"))
+		draw_rect(Rect2(p.position.x, p.position.y - 8, p.size.x, 10), Color("#4ebd30"))
+		draw_rect(Rect2(p.position.x, p.position.y - 12, p.size.x, 7), Color("#8bec49"))
+	# props
+	for p in poop_items:
 		_draw_poop(p)
-	for p in burger_positions:
+	for p in burger_items:
 		_draw_burger(p)
-	if message_timer > 0:
-		draw_string(ThemeDB.fallback_font, Vector2(cam_x - 150, 95), message, HORIZONTAL_ALIGNMENT_CENTER, 300, 36, Color.WHITE)
+	for p in heart_items:
+		_draw_heart(p)
+	for p in monster_items:
+		_draw_monster(p)
+	for i in range(enemies.size()):
+		if enemy_alive[i]:
+			_draw_enemy(enemies[i])
+	if boss_active and boss_hp > 0:
+		_draw_sofia_boss(boss_position)
+	if level == 30 and boss_hp <= 0:
+		_draw_final_prize(Vector2(LEVEL_LENGTH - 160, GROUND_Y - 70))
 
-func _draw_tree(base: Vector2, scale: float) -> void:
-	draw_rect(Rect2(base.x - 14 * scale, base.y - 220 * scale, 28 * scale, 220 * scale), Color("#65432f"))
-	draw_line(base + Vector2(0, -125 * scale), base + Vector2(-72 * scale, -185 * scale), Color("#65432f"), 12 * scale)
-	draw_line(base + Vector2(0, -145 * scale), base + Vector2(80 * scale, -205 * scale), Color("#65432f"), 12 * scale)
-	for j in range(5):
-		var center := base + Vector2((j - 2) * 35 * scale, -235 * scale - abs(j - 2) * 15 * scale)
-		draw_circle(center, 48 * scale, Color("#176b46"))
-		draw_circle(center + Vector2(-8, -9) * scale, 34 * scale, Color("#278b50"))
-		draw_arc(center + Vector2(-8, -9) * scale, 34 * scale, 3.4, 5.5, 24, Color("#55a75e"), 5 * scale)
+func _draw_cloud(p: Vector2) -> void:
+	for v in [Vector2(-32, 0), Vector2(0, -18), Vector2(32, 0), Vector2(60, 5)]:
+		draw_rect(Rect2(p + v, Vector2(58, 25)), Color("#ffffff"))
+	draw_rect(Rect2(p + Vector2(-5, 5), Vector2(112, 22)), Color("#ffffff"))
+
+func _draw_tree(base: Vector2) -> void:
+	draw_rect(Rect2(base.x - 12, base.y - 190, 26, 190), Color("#643a2b"))
+	draw_rect(Rect2(base.x - 58, base.y - 132, 13, 72), Color("#643a2b"))
+	draw_rect(Rect2(base.x + 36, base.y - 150, 13, 75), Color("#643a2b"))
+	for p in [Vector2(-45,-190),Vector2(-12,-220),Vector2(25,-205),Vector2(52,-175),Vector2(-48,-158),Vector2(0,-170)]:
+		var q := base + p
+		draw_rect(Rect2(q, Vector2(66, 48)), Color("#08733d"))
+		draw_rect(Rect2(q + Vector2(7, -7), Vector2(48, 35)), Color("#22a34b"))
+		draw_rect(Rect2(q + Vector2(17, 0), Vector2(20, 8)), Color("#49c94e"))
+
+func _draw_house(p: Vector2) -> void:
+	draw_rect(Rect2(p.x - 90, p.y - 205, 180, 205), Color("#9a5138"))
+	for y in range(6):
+		for x in range(5):
+			draw_rect(Rect2(p.x - 84 + x * 36 + (18 if y % 2 else 0), p.y - 196 + y * 31, 32, 25), Color("#c16b49"))
+	draw_rect(Rect2(p.x - 68, p.y - 140, 70, 82), Color("#173b66"))
+	draw_rect(Rect2(p.x - 61, p.y - 133, 56, 68), Color("#298be1"))
+	draw_rect(Rect2(p.x - 8, p.y - 143, 8, 88), Color("#332c32"))
+	draw_rect(Rect2(p.x + 45, p.y - 180, 16, 36), Color("#252a34"))
+	draw_rect(Rect2(p.x + 48, p.y - 175, 10, 22), Color("#ffe15a"))
 
 func _draw_poop(p: Vector2) -> void:
-	draw_circle(p + Vector2(0, 3), 17, Color("#422b21"))
-	draw_circle(p + Vector2(-7, -8), 10, Color("#70452e"))
-	draw_circle(p + Vector2(7, -12), 9, Color("#8b5a37"))
-	draw_circle(p + Vector2(0, -23), 7, Color("#a16a43"))
-	draw_circle(p + Vector2(-5, 1), 2.5, Color.WHITE)
-	draw_circle(p + Vector2(6, 1), 2.5, Color.WHITE)
+	draw_rect(Rect2(p.x - 18, p.y - 10, 36, 20), Color("#201c21"))
+	draw_rect(Rect2(p.x - 14, p.y - 21, 28, 17), Color("#754026"))
+	draw_rect(Rect2(p.x - 9, p.y - 31, 20, 14), Color("#96552e"))
+	draw_rect(Rect2(p.x - 4, p.y - 40, 12, 12), Color("#b77a40"))
+	draw_rect(Rect2(p.x - 8, p.y - 18, 5, 6), Color.WHITE)
+	draw_rect(Rect2(p.x + 4, p.y - 18, 5, 6), Color.WHITE)
+	draw_rect(Rect2(p.x - 7, p.y - 17, 2, 4), Color.BLACK)
+	draw_rect(Rect2(p.x + 5, p.y - 17, 2, 4), Color.BLACK)
 
 func _draw_burger(p: Vector2) -> void:
-	draw_rect(Rect2(p.x - 24, p.y - 7, 48, 15), Color("#8d4a21"))
-	draw_rect(Rect2(p.x - 24, p.y - 2, 48, 5), Color("#5b9e3d"))
-	draw_rect(Rect2(p.x - 24, p.y - 12, 48, 7), Color("#e5a33e"))
-	draw_arc(p + Vector2(0, -12), 24, PI, TAU, 24, Color("#f3b64f"), 12)
+	draw_rect(Rect2(p.x - 24, p.y - 12, 48, 15), Color("#71361f"))
+	draw_rect(Rect2(p.x - 27, p.y - 18, 54, 8), Color("#45a72d"))
+	draw_rect(Rect2(p.x - 25, p.y - 25, 50, 8), Color("#f5c43e"))
+	draw_rect(Rect2(p.x - 25, p.y - 36, 50, 13), Color("#e99b26"))
+	draw_rect(Rect2(p.x - 16, p.y - 34, 4, 3), Color("#fff1a0"))
+	draw_rect(Rect2(p.x + 4, p.y - 32, 4, 3), Color("#fff1a0"))
 
-func _process(_delta: float) -> void:
-	queue_redraw()
+func _draw_heart(p: Vector2) -> void:
+	draw_rect(Rect2(p.x - 15, p.y - 18, 30, 25), Color("#e92738"))
+	draw_rect(Rect2(p.x - 23, p.y - 12, 14, 15), Color("#e92738"))
+	draw_rect(Rect2(p.x + 9, p.y - 12, 14, 15), Color("#e92738"))
+	draw_rect(Rect2(p.x - 10, p.y - 20, 9, 7), Color("#e92738"))
+	draw_rect(Rect2(p.x + 1, p.y - 20, 9, 7), Color("#e92738"))
+	draw_rect(Rect2(p.x - 13, p.y - 13, 8, 5), Color("#ff9ba2"))
+
+func _draw_monster(p: Vector2) -> void:
+	draw_rect(Rect2(p.x - 16, p.y - 38, 32, 38), Color("#17232a"))
+	draw_rect(Rect2(p.x - 12, p.y - 33, 24, 27), Color("#60d52c"))
+	draw_rect(Rect2(p.x - 8, p.y - 29, 16, 17), Color("#173b26"))
+	draw_rect(Rect2(p.x - 5, p.y - 27, 10, 13), Color("#a3f044"))
+
+func _draw_enemy(p: Vector2) -> void:
+	draw_rect(Rect2(p.x - 28, p.y - 30, 56, 30), Color("#4a2418"))
+	draw_rect(Rect2(p.x - 23, p.y - 39, 46, 25), Color("#9b4b24"))
+	draw_rect(Rect2(p.x - 16, p.y - 48, 32, 17), Color("#b96931"))
+	draw_rect(Rect2(p.x - 15, p.y - 34, 9, 12), Color.WHITE)
+	draw_rect(Rect2(p.x + 7, p.y - 34, 9, 12), Color.WHITE)
+	draw_rect(Rect2(p.x - 12, p.y - 32, 4, 7), Color.BLACK)
+	draw_rect(Rect2(p.x + 10, p.y - 32, 4, 7), Color.BLACK)
+	draw_rect(Rect2(p.x - 23, p.y - 51, 20, 5), Color("#23171a"))
+	draw_rect(Rect2(p.x + 3, p.y - 51, 20, 5), Color("#23171a"))
+
+func _draw_sofia_boss(p: Vector2) -> void:
+	var flash := boss_hit_flash > 0
+	var skin := Color("#fff0e9") if not flash else Color("#ffffff")
+	# Gran vestido rosa y mangas
+	draw_rect(Rect2(p.x - 75, p.y - 125, 150, 125), Color("#d83e91"))
+	draw_rect(Rect2(p.x - 91, p.y - 105, 40, 48), Color("#f16bb3"))
+	draw_rect(Rect2(p.x + 51, p.y - 105, 40, 48), Color("#f16bb3"))
+	draw_rect(Rect2(p.x - 53, p.y - 143, 106, 28), Color("#ff9bd1"))
+	# head and hair
+	draw_rect(Rect2(p.x - 43, p.y - 245, 86, 94), skin)
+	for q in [Vector2(-48,-238),Vector2(-30,-258),Vector2(-8,-264),Vector2(16,-258),Vector2(40,-243),Vector2(-47,-207),Vector2(46,-205)]:
+		draw_rect(Rect2(p + q, Vector2(30, 35)), Color("#6b392d"))
+	draw_rect(Rect2(p.x - 26, p.y - 211, 10, 9), Color("#29212a"))
+	draw_rect(Rect2(p.x + 16, p.y - 211, 10, 9), Color("#29212a"))
+	draw_rect(Rect2(p.x - 13, p.y - 180, 27, 5), Color("#a34f62"))
+	draw_rect(Rect2(p.x - 6, p.y - 244, 12, 9), Color("#f4d65b"))
+	draw_string(ThemeDB.fallback_font, p + Vector2(-50, 25), "SOFÍA  ♥ %d/4" % boss_hp, HORIZONTAL_ALIGNMENT_LEFT, 200, 22, Color.WHITE)
+
+func _draw_final_prize(p: Vector2) -> void:
+	for i in range(5):
+		_draw_burger(p + Vector2((i - 2) * 35, -i * 14))
+	draw_rect(Rect2(p.x - 38, p.y - 125, 76, 70), Color("#27334a"))
+	draw_rect(Rect2(p.x - 30, p.y - 117, 60, 50), Color("#6fdcff"))
+	draw_string(ThemeDB.fallback_font, p + Vector2(-55, 20), "¡META!", HORIZONTAL_ALIGNMENT_LEFT, 120, 22, Color.WHITE)
