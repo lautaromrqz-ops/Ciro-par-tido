@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#15152b"><title>Ciro par-tido</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#15152b;color:#fff;font-family:system-ui,sans-serif;touch-action:none}
-#game{display:block;width:100vw;height:100vh;background:#78c9ed;image-rendering:pixelated;image-rendering:crisp-edges;filter:saturate(1.22) contrast(1.08)}
+#game{display:block;width:100vw;height:100vh;background:#78c9ed;image-rendering:auto;filter:saturate(1.12) contrast(1.03)}
 #hud{position:fixed;inset:10px 12px auto;display:flex;justify-content:space-between;gap:8px;pointer-events:none;text-shadow:2px 2px #24203d;font-weight:900;font-size:clamp(13px,3vw,20px)}
 #hint{position:fixed;top:48px;left:50%;transform:translateX(-50%);font-size:12px;text-shadow:1px 2px #222;opacity:.9;pointer-events:none;white-space:nowrap}
 #newGame{position:fixed;top:48px;left:50%;transform:translateX(-50%);z-index:8;border:2px solid #fff9;border-radius:12px;padding:8px 16px;background:linear-gradient(145deg,#258c58,#145331);color:#fff;font-weight:900;font-size:13px;letter-spacing:.4px;box-shadow:0 4px 0 #0b3822,0 7px 14px #0005;pointer-events:auto;touch-action:manipulation}
@@ -213,13 +213,13 @@ function drawCiro(x,y){
  const sx=airborne?(player.vy<0?1.035:0.985):(1+Math.abs(stride)*.012);
  const sy=airborne?(player.vy<0?.985:1.035):(1-Math.abs(stride)*.012);
  if(ciroSprite.complete&&ciroSprite.naturalWidth){
-   ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(x+player.w/2,y+player.h+bob);ctx.rotate(lean);ctx.scale((player.face===-1?-1:1)*.172*sx,.172*sy);
+   ctx.save();ctx.imageSmoothingEnabled=true;ctx.translate(x+player.w/2,y+player.h+bob);ctx.rotate(lean);ctx.scale((player.face===-1?-1:1)*.235*sx,.235*sy);
    ctx.drawImage(ciroSprite,-128,-384,256,384);ctx.restore();
  } else drawCiroFallback(x,y+bob);
 }
 function drawSofi(x,y){
  const t=performance.now()/1000, bob=Math.sin(t*4+x*.018)*2.2, sway=Math.sin(t*3+x*.01)*.035;
- if(sofiSprite.complete&&sofiSprite.naturalWidth){ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(x+28,y+68+bob);ctx.rotate(sway);ctx.scale(0.172,0.172);ctx.drawImage(sofiSprite,-128,-384,256,384);ctx.restore();}
+ if(sofiSprite.complete&&sofiSprite.naturalWidth){ctx.save();ctx.imageSmoothingEnabled=true;ctx.translate(x+28,y+68+bob);ctx.rotate(sway);ctx.scale(0.235,0.235);ctx.drawImage(sofiSprite,-128,-384,256,384);ctx.restore();}
  else {
   ctx.save();ctx.translate(x+27,y+67+bob);ctx.scale(.68,.68);
   ctx.fillStyle='#171a2b55';ctx.beginPath();ctx.ellipse(0,2,21,5,0,0,Math.PI*2);ctx.fill();
