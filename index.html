@@ -29,11 +29,11 @@ addEventListener('resize',resize);resize();
 const keys={left:false,right:false}, ground=()=>H-92;
 let player={x:100,y:0,vx:0,vy:0,w:38,h:64,onGround:false,face:1};
 let camera=0,score=0,level=1,power=0,toast=0,gameOver=false,win=false,lives=3,invulnerable=0;
-let worldW=2600,poops=[],drinks=[],sofis=[],platforms=[],bedX=2450;
+let worldW=2600,poops=[],drinks=[],sofis=[],platforms=[],obstacles=[],bedX=2450;
 function resetLevel(){
  worldW=level===1?3900:3900+level*420;bedX=worldW-145;
  player.x=100;player.y=ground()-64;player.vx=0;player.vy=0;player.onGround=false;camera=0;invulnerable=90;
- poops=[];drinks=[];sofis=[];platforms=[];
+ poops=[];drinks=[];sofis=[];platforms=[];obstacles=[];
  // El recorrido empieza enseguida: escalones, premios y enemigos desde la primera pantalla.
  const heights=[66,104,78,116,72,108,82,120,76,110,86,118];
  for(let i=0,x=245;x<worldW-360;x+=225,i++){
@@ -41,9 +41,15 @@ function resetLevel(){
    platforms.push({x,y:ground()-h,w:168,h:20});
  }
  // Coleccionables abundantes y visibles desde el arranque.
- for(let x=155;x<worldW-180;x+=105+Math.random()*42)poops.push({x,y:ground()-20,got:false});
+ // Cacas en suelo y plataformas: hay que saltar para conseguirlas.
+ for(let x=155;x<worldW-180;x+=125+Math.random()*65){
+   if(platforms.length&&Math.random()<.58){const p=platforms[Math.floor(Math.random()*platforms.length)];poops.push({x:p.x+24+Math.random()*(p.w-48),y:p.y-24,got:false});}
+   else poops.push({x,y:ground()-20,got:false});
+ }
  // Bebida temprana para que el jugador descubra el poder durante el primer tramo.
  for(let x=560;x<worldW-300;x+=level===1?1120:980)drinks.push({x,y:ground()-30,got:false});
+ // Rocas y pinchos que se esquivan saltando.
+ for(let x=430;x<worldW-260;x+=470+Math.random()*130)obstacles.push({x,y:ground()-25,w:Math.random()<.55?42:58,h:25,type:Math.random()<.55?'rock':'spikes'});
  const enemyStep=level===1?560:430;
  for(let x=760;x<worldW-220;x+=enemyStep)sofis.push({x,y:ground()-68,alive:true,dir:Math.random()<.5?-1:1});
 }
@@ -198,13 +204,13 @@ function drawCiro(x,y){
  const sx=airborne?(player.vy<0?1.035:0.985):(1+Math.abs(stride)*.012);
  const sy=airborne?(player.vy<0?.985:1.035):(1-Math.abs(stride)*.012);
  if(ciroSprite.complete&&ciroSprite.naturalWidth){
-   ctx.save();ctx.translate(x+19,y+64+bob);ctx.rotate(lean);ctx.scale((player.face===-1?-1:1)*.43*sx,.43*sy);
+   ctx.save();ctx.translate(x+19,y+64+bob);ctx.rotate(lean);ctx.scale((player.face===-1?-1:1)*.32*sx,.32*sy);
    ctx.drawImage(ciroSprite,-128,-384,256,384);ctx.restore();
  } else drawCiroFallback(x,y+bob);
 }
 function drawSofi(x,y){
  const t=performance.now()/1000, bob=Math.sin(t*4+x*.018)*2.2, sway=Math.sin(t*3+x*.01)*.035;
- if(sofiSprite.complete&&sofiSprite.naturalWidth){ctx.save();ctx.translate(x+28,y+68+bob);ctx.rotate(sway);ctx.scale(0.43,0.43);ctx.drawImage(sofiSprite,-128,-384,256,384);ctx.restore();}
+ if(sofiSprite.complete&&sofiSprite.naturalWidth){ctx.save();ctx.translate(x+28,y+68+bob);ctx.rotate(sway);ctx.scale(0.32,0.32);ctx.drawImage(sofiSprite,-128,-384,256,384);ctx.restore();}
  else {
   ctx.save();ctx.translate(x+27,y+67+bob);
   ctx.fillStyle='#171a2b55';ctx.beginPath();ctx.ellipse(0,2,21,5,0,0,Math.PI*2);ctx.fill();
@@ -216,6 +222,17 @@ function drawSofi(x,y){
   ctx.fillStyle='#fff';ctx.fillRect(-6,-78,4,3);ctx.fillRect(3,-78,4,3);ctx.strokeStyle='#512c31';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-7,-83);ctx.lineTo(-2,-81);ctx.moveTo(2,-81);ctx.lineTo(7,-83);ctx.stroke();
   ctx.restore();
  }
+}
+function drawObstacle(o){
+ ctx.save();
+ if(o.type==='rock'){
+  const g=ctx.createLinearGradient(o.x,o.y,o.x+o.w,o.y+o.h);g.addColorStop(0,'#c1b3a5');g.addColorStop(.5,'#82756e');g.addColorStop(1,'#403b40');
+  ctx.fillStyle=g;ctx.strokeStyle='#39333a';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(o.x,o.y+o.h);ctx.lineTo(o.x+5,o.y+10);ctx.lineTo(o.x+18,o.y);ctx.lineTo(o.x+o.w-8,o.y+4);ctx.lineTo(o.x+o.w,o.y+o.h);ctx.closePath();ctx.fill();ctx.stroke();
+ }else{
+  ctx.fillStyle='#d0d4d5';ctx.strokeStyle='#55545c';ctx.lineWidth=2;
+  for(let i=0;i<3;i++){const x=o.x+i*18;ctx.beginPath();ctx.moveTo(x,o.y+o.h);ctx.lineTo(x+9,o.y);ctx.lineTo(x+18,o.y+o.h);ctx.closePath();ctx.fill();ctx.stroke()}
+ }
+ ctx.restore();
 }
 function drawPoop(x,y){
  ctx.save();ctx.translate(x,y);
@@ -326,6 +343,7 @@ function draw(){
    ctx.fillStyle='#fff7d5';ctx.font='bold 12px system-ui';ctx.fillText('JUNTÁ PAPOIS',176,ground()-48);
  }
  // Coleccionables y enemigos
+ obstacles.forEach(drawObstacle);
  poops.forEach(p=>{if(!p.got)drawPoop(p.x,p.y+7)});
  drinks.forEach(d=>{if(!d.got)drawDrink(d.x,d.y)});
  sofis.forEach(s=>{if(s.alive)drawSofi(s.x,s.y)});
@@ -358,6 +376,7 @@ function update(){
  if(!player.onGround&&player.y+player.h>=ground()){
    player.y=ground()-player.h;player.vy=0;player.onGround=true;
  }
+ obstacles.forEach(o=>{const hit=player.x+player.w>o.x+5&&player.x<o.x+o.w-5&&player.y+player.h>o.y+5&&player.y<o.y+o.h;if(hit&&invulnerable<=0)loseLife();});
  poops.forEach(p=>{if(!p.got&&Math.abs((player.x+19)-p.x)<30&&Math.abs((player.y+32)-p.y)<44){p.got=true;score++;if(score%10===0)say(score>=30?'¡SÚPER PAPOI!':'¡PAPOI!')}});
  drinks.forEach(d=>{if(!d.got&&Math.abs(player.x-d.x)<35&&Math.abs(player.y-d.y)<50){d.got=true;power=480;say('¡PODER MONSTER!')}});
  if(power>0)power--;
