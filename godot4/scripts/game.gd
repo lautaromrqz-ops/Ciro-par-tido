@@ -257,7 +257,7 @@ func _start_level(number: int) -> void:
 		enemy_dirs.append(1.0 if i % 2 == 0 else -1.0)
 		enemy_alive.append(true)
 	if boss_active:
-		boss_position = Vector2(LEVEL_LENGTH - 245, GROUND_Y - 90)
+		boss_position = Vector2(LEVEL_LENGTH - 245, GROUND_Y)
 	player.position = Vector2(110, GROUND_Y - 65)
 	player.velocity = Vector2.ZERO
 	camera.limit_right = int(LEVEL_LENGTH)
