@@ -216,21 +216,23 @@ function worldIndexForLevel(n){return Math.floor((n-1)/5)%6;}
 function resetLevel(){
  // 30 niveles: la distancia crece de a poco para que nunca se vuelva interminable.
  const difficulty=(Math.min(30,Math.max(1,level))-1)/29;
- worldW=3900+(level-1)*55;bedX=worldW-(level>=30?255:145);
+ const challenge=Math.pow(difficulty,.9);
+ worldW=3900+(level-1)*68;bedX=worldW-(level>=30?255:145);
  player.x=100;player.y=ground()-player.h;player.vx=0;player.vy=0;player.onGround=false;camera=0;invulnerable=100;shieldReady=true;airJumpUsed=false;
  poops=[];drinks=[];burgers=[];sofis=[];sofiShots=[];poopShots=[];throwCooldown=0;platforms=[];obstacles=[];heartPickups=[];boss=null;
- if(level%5===0){const finalBoss=level===30,bx=bedX-310,bw=finalBoss?112:82,bh=finalBoss?100:78,bossHp=finalBoss?12:4+Math.floor(level/5),bossSpeed=finalBoss?5.2:2.0+Math.min(2.0,difficulty*2.0);boss={x:bx,y:ground()-bh,w:bw,h:bh,hp:bossHp,maxHp:bossHp,dir:1,minX:bx-145,maxX:bx+145,invuln:0,defeated:false,speed:bossSpeed,attackTimer:finalBoss?28:55,attackPhase:0};}
+ if(level%5===0){const finalBoss=level===30,bx=bedX-310,bw=finalBoss?112:82,bh=finalBoss?100:78,bossHp=finalBoss?12:5+Math.floor(level/5)*2,bossSpeed=finalBoss?5.2:2.2+Math.min(2.5,challenge*2.5);boss={x:bx,y:ground()-bh,w:bw,h:bh,hp:bossHp,maxHp:bossHp,dir:1,minX:bx-145,maxX:bx+145,invuln:0,defeated:false,speed:bossSpeed,attackTimer:finalBoss?28:55,attackPhase:0};}
  // Los saltos aumentan gradualmente, pero la altura y los huecos se mantienen dentro del alcance.
  const heights=[58,76,64,88,68,94,72,98,62,84,70,92];
- const step=166-Math.min(24,Math.floor((level-1)*.72));
- const platformWidth=122-Math.min(16,Math.floor((level-1)*.45));
- const heightBonus=Math.min(14,Math.floor((level-1)/3)*2);
+ const step=166-Math.min(30,Math.floor((level-1)*1.03));
+ const platformWidth=122-Math.min(25,Math.floor((level-1)*.86));
+ const heightBonus=Math.min(22,Math.floor((level-1)/2)*1.5);
  for(let i=0,x=250;x<worldW-300;x+=step,i++){
   const hh=heights[i%heights.length]+heightBonus+(i%2)*4;
   platforms.push({x,y:ground()-hh,w:platformWidth+(i%3)*4,h:20});
  }
- // Siempre hay una vida extra por nivel para dar margen ante la dificultad creciente.
+ // Recuperación justa: una vida por nivel y una segunda desde los niveles avanzados.
  heartPickups.push({x:Math.floor(worldW*.62),y:ground()-34,got:false});
+ if(level>=15)heartPickups.push({x:Math.floor(worldW*.34),y:ground()-34,got:false});
  // Cacas en el suelo y plataformas, con separación suficiente para avanzar y ganar monedas.
  for(let x=155;x<worldW-180;x+=Math.max(128,165-Math.floor(difficulty*18))+Math.random()*45){
   if(platforms.length&&Math.random()<.48){const p=platforms[Math.floor(Math.random()*platforms.length)];poops.push({x:p.x+24+Math.random()*(p.w-48),y:p.y-24,got:false});}
@@ -243,35 +245,35 @@ function resetLevel(){
  for(let x=820;x<worldW-300;x+=burgerStep)burgers.push({x,y:ground()-30,got:false});
  // Obstáculos de plataformas: cajones apilados, columnas y pasos estrechos.
  // Se pueden superar saltando o usando las plataformas; no hay rocas ni pinchos.
- const obstacleStep=430-Math.floor(difficulty*105);
+ const obstacleStep=430-Math.floor(challenge*145);
  for(let x=390;x<worldW-260;x+=obstacleStep+Math.random()*55){
-  const height=level>=18&&Math.random()<.5?76:level>=8&&Math.random()<.55?58:38;
+  const height=level>=20&&Math.random()<.62?82:level>=9&&Math.random()<.62?62:38;
   obstacles.push({x,y:ground()-height,w:level>=12?42:38,h:height,type:'crate'});
-  if(level>=7&&Math.random()<.48)obstacles.push({x:x+42,y:ground()-38,w:38,h:38,type:'crate'});
-  if(level>=14&&Math.random()<.35)obstacles.push({x:x+105,y:ground()-92,w:34,h:92,type:'pillar'});
+  if(level>=6&&Math.random()<.55+challenge*.18)obstacles.push({x:x+42,y:ground()-38,w:38,h:38,type:'crate'});
+  if(level>=12&&Math.random()<.35+challenge*.22)obstacles.push({x:x+105,y:ground()-92,w:34,h:92,type:'pillar'});
  }
  // Bloques elevados que obligan a cambiar de plataforma y calcular el salto.
- platforms.forEach((p,i)=>{if(level>=6&&i%4===2)obstacles.push({x:p.x+p.w*.42,y:p.y-42,w:30,h:42,type:'crate',platform:true});});
+ platforms.forEach((p,i)=>{if(level>=6&&i%4===2)obstacles.push({x:p.x+p.w*.42,y:p.y-42,w:30,h:42,type:'crate',platform:true});if(level>=18&&i%7===4)obstacles.push({x:p.x+p.w*.18,y:p.y-34,w:28,h:34,type:'crate',platform:true});});
  // Tres clases de Sofía: básica, blindada y tiradora.
- const enemyStep=720-Math.floor(difficulty*230);
+ const enemyStep=720-Math.floor(challenge*330);
  for(let x=650;x<worldW-200;x+=enemyStep){
   const roll=Math.random();let type='normal';
-  if(level>=3&&roll<.38+difficulty*.20)type='tiradora';else if(level>=2&&roll<.68+difficulty*.16)type='tanque';
-  let hp=2,speed=1.35+difficulty*.45;
-  if(type==='tanque'){hp=8;speed=1.65+difficulty*.55;}
-  if(type==='tiradora'){hp=6;speed=.72+difficulty*.18;}
-  sofis.push({x,y:ground()-68,alive:true,dir:Math.random()<.5?-1:1,minX:x-105,maxX:x+105,platform:false,type,hp,maxHp:hp,speed,shotTimer:level>=15?58:level>=7?76:100});
+  if(level>=3&&roll<.30+challenge*.38)type='tiradora';else if(level>=2&&roll<.60+challenge*.30)type='tanque';
+  let hp=2+Math.floor(challenge*2),speed=1.35+challenge*.95;
+  if(type==='tanque'){hp=8+Math.floor(challenge*4);speed=1.65+challenge*1.05;}
+  if(type==='tiradora'){hp=6+Math.floor(challenge*3);speed=.72+challenge*.38;}
+  sofis.push({x,y:ground()-68,alive:true,dir:Math.random()<.5?-1:1,minX:x-105,maxX:x+105,platform:false,type,hp,maxHp:hp,speed,shotTimer:Math.max(42,100-Math.floor(challenge*42))});
  }
  // Algunas Sofías también aparecen sobre plataformas: vigilan los saltos y pueden disparar desde arriba.
  platforms.forEach((p,i)=>{
-  if(level>=3&&i%3===1&&Math.random()<(level>=15?.72:.52)&&p.w>=92){
+  if(level>=3&&i%3===1&&Math.random()<.42+challenge*.36&&p.w>=92){
    const roll=Math.random();let type='normal';
-   if(level>=7&&roll<.42)type='tiradora';else if(level>=5&&roll<.76)type='tanque';
-   let hp=2,speed=1.05+difficulty*.35;
-   if(type==='tanque'){hp=8;speed=1.25+difficulty*.4;}
-   if(type==='tiradora'){hp=6;speed=.55+difficulty*.12;}
+   if(level>=7&&roll<.32+challenge*.22)type='tiradora';else if(level>=5&&roll<.68+challenge*.22)type='tanque';
+   let hp=2+Math.floor(challenge*2),speed=1.05+challenge*.75;
+   if(type==='tanque'){hp=8+Math.floor(challenge*4);speed=1.25+challenge*.9;}
+   if(type==='tiradora'){hp=6+Math.floor(challenge*3);speed=.55+challenge*.3;}
    const minX=p.x+3,maxX=p.x+p.w-53,x=minX+Math.random()*Math.max(1,maxX-minX);
-   sofis.push({x,y:p.y-68,alive:true,dir:Math.random()<.5?-1:1,minX,maxX,platform:true,type,hp,maxHp:hp,speed,shotTimer:level>=15?52:level>=7?72:95});
+   sofis.push({x,y:p.y-68,alive:true,dir:Math.random()<.5?-1:1,minX,maxX,platform:true,type,hp,maxHp:hp,speed,shotTimer:Math.max(40,95-Math.floor(challenge*42))});
   }
  });
 }
@@ -978,7 +980,7 @@ function update(){
  }
  sofis.forEach(s=>{if(!s.alive)return;
   if(s.type!=='tiradora'){s.x+=s.dir*s.speed;if(s.x<s.minX||s.x>s.maxX){s.dir*=-1;s.x=Math.max(s.minX,Math.min(s.maxX,s.x));}}
-  else{s.shotTimer--;if(s.shotTimer<=0&&Math.abs(player.x-s.x)<620){const sx=s.x+25,sy=s.y+28,dx=player.x+player.w/2-sx,dy=player.y+player.h/2-sy,mag=Math.max(1,Math.hypot(dx,dy));sofiShots.push({x:sx,y:sy,vx:dx/mag*(level>=15?5.2:4.6),vy:dy/mag*(level>=15?5.2:4.6),life:190});s.shotTimer=(level>=15?72:level>=7?92:115)+Math.floor(Math.random()*28);}}
+  else{s.shotTimer--;if(s.shotTimer<=0&&Math.abs(player.x-s.x)<620){const sx=s.x+25,sy=s.y+28,dx=player.x+player.w/2-sx,dy=player.y+player.h/2-sy,mag=Math.max(1,Math.hypot(dx,dy));sofiShots.push({x:sx,y:sy,vx:dx/mag*(4.5+challenge*1.35),vy:dy/mag*(4.5+challenge*1.35),life:190});s.shotTimer=Math.max(42,115-Math.floor(challenge*48))+Math.floor(Math.random()*20);}}
   if(Math.abs(player.x-s.x)<39&&Math.abs(player.y-s.y)<58&&invulnerable<=0){if(player.vy>1&&player.y+player.h-12<s.y+30){s.hp--;player.vy=-10;playSfx('stomp');if(s.hp<=0){s.alive=false;say('¡SOFÍA DERROTADA!');}else say('¡LE QUEDAN '+s.hp+' VIDAS!');}else loseLife();}
  });
  for(let i=sofiShots.length-1;i>=0;i--){const p=sofiShots[i];p.x+=p.vx;p.y+=p.vy;p.life--;const hit=p.x>player.x+4&&p.x<player.x+player.w-4&&p.y>player.y+5&&p.y<player.y+player.h-5;if(hit&&invulnerable<=0){sofiShots.splice(i,1);loseLife();continue;}if(p.life<=0||p.x<camera-80||p.x>camera+W+100||p.y< -50||p.y>H+50)sofiShots.splice(i,1);}
@@ -994,7 +996,7 @@ function update(){
     const sx=boss.x+boss.w/2,sy=boss.y+boss.h*.38,dx=player.x+player.w/2-sx,dy=player.y+player.h/2-sy,mag=Math.max(1,Math.hypot(dx,dy)),shotSpeed=level===30?8.2:4.2+Math.min(2.0,difficulty*1.8);
     const spread=level===30?[-.32,-.16,0,.16,.32]:level>=20?[-.16,0,.16]:level>=10?[-.09,.09]:[0];
     spread.forEach(angle=>{const c=Math.cos(angle),sn=Math.sin(angle),vx=dx/mag*c-dy/mag*sn,vy=dx/mag*sn+dy/mag*c;sofiShots.push({x:sx,y:sy,vx:vx*shotSpeed,vy:vy*shotSpeed,life:210,bossShot:true});});
-    boss.attackTimer=level===30?28:Math.max(42,105-Math.floor(difficulty*48));
+    boss.attackTimer=level===30?28:Math.max(36,105-Math.floor(challenge*58));
    }
    const touching=player.x+player.w>boss.x+8&&player.x<boss.x+boss.w-8&&player.y+player.h>boss.y+8&&player.y<boss.y+boss.h;
    if(touching&&invulnerable<=0&&boss.invuln<=0){
