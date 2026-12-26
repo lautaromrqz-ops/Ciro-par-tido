@@ -1,0 +1,23 @@
+{
+  "character": "ciro",
+  "engine": "Godot 4",
+  "texture": "ciro-spritesheet.png",
+  "format": "PNG",
+  "alpha": true,
+  "columns": 4,
+  "rows": 5,
+  "frame_count": 20,
+  "animations": {
+    "idle": {"row": 0, "frames": 4, "fps": 5, "loop": true},
+    "walk": {"row": 1, "frames": 4, "fps": 9, "loop": true},
+    "run": {"row": 2, "frames": 4, "fps": 13, "loop": true},
+    "jump": {"row": 3, "frames": 4, "fps": 9, "loop": false},
+    "fall_land": {"row": 4, "frames": 4, "fps": 9, "loop": false}
+  },
+  "notes": [
+    "Cada celda debe tener exactamente el mismo ancho y alto.",
+    "La textura debe tener transparencia real.",
+    "Mantener pivote centrado en los pies para todas las animaciones.",
+    "No estirar ni deformar el personaje entre cuadros."
+  ]
+}
