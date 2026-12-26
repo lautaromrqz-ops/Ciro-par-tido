@@ -8,7 +8,7 @@
 #game{display:block;width:100vw;height:100vh;background:#78c9ed;image-rendering:auto;filter:saturate(1.12) contrast(1.03)}
 #hud{position:fixed;inset:10px 12px auto;display:flex;justify-content:space-between;gap:8px;pointer-events:none;text-shadow:2px 2px #24203d;font-weight:900;font-size:clamp(13px,3vw,20px)}
 #hint{position:fixed;top:48px;left:50%;transform:translateX(-50%);font-size:12px;text-shadow:1px 2px #222;opacity:.9;pointer-events:none;white-space:nowrap}
-#controls{position:fixed;inset:auto 0 16px;display:flex;justify-content:space-between;align-items:end;padding:0 18px;pointer-events:none}
+#newGame{position:fixed;top:48px;left:50%;transform:translateX(-50%);z-index:8;border:2px solid #fff9;border-radius:12px;padding:8px 16px;background:linear-gradient(145deg,#258c58,#145331);color:#fff;font-weight:900;font-size:13px;letter-spacing:.4px;box-shadow:0 4px 0 #0b3822,0 7px 14px #0005;pointer-events:auto;touch-action:manipulation}\n#controls{position:fixed;inset:auto 0 16px;display:flex;justify-content:space-between;align-items:end;padding:0 18px;pointer-events:none}
 .pad{display:flex;gap:12px}.ctrl{pointer-events:auto;border:3px solid #ffffffcc;border-radius:22px;background:linear-gradient(145deg,#554d8c,#252044);color:white;font-size:28px;font-weight:900;width:68px;height:68px;box-shadow:0 6px 0 #17132e,0 10px 18px #0005,inset 0 2px 5px #ffffff55;touch-action:none;user-select:none}
 #jump{width:86px;height:86px;border-radius:50%;background:linear-gradient(145deg,#ff8861,#df382e);font-size:17px;box-shadow:0 7px 0 #92251f,0 12px 20px #0005,inset 0 3px 8px #ffffff66}
 #message{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%) scale(.72);font-size:clamp(34px,9vw,76px);font-weight:1000;letter-spacing:1px;text-align:center;white-space:nowrap;color:#fff;background:linear-gradient(180deg,#fff9a6 0%,#ffe13d 22%,#ff8b20 52%,#f02f73 78%,#9c39dc 100%);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;-webkit-text-stroke:2px #fff7d6;filter:drop-shadow(0 3px 0 #a52e43) drop-shadow(0 7px 0 #51235e) drop-shadow(0 12px 15px #17102dbb);pointer-events:none;display:none;z-index:5;animation:papoiPop .58s cubic-bezier(.15,1.6,.35,1) both}#message::before{content:"✦  ✨  ✦";position:absolute;inset:-.55em -1em auto;font-size:.42em;letter-spacing:.35em;color:#fff3a1;-webkit-text-fill-color:#fff3a1;-webkit-text-stroke:0;filter:drop-shadow(0 2px 3px #d94c7b);animation:sparkle .8s ease-in-out infinite alternate}#message.super{font-size:clamp(29px,8vw,68px);background:linear-gradient(180deg,#fff 0%,#b8faff 18%,#50d9ff 42%,#9472ff 68%,#ff5ab7 100%);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;-webkit-text-stroke:2.5px #fff;filter:drop-shadow(0 3px 0 #3b4bc0) drop-shadow(0 8px 0 #52217d) drop-shadow(0 13px 18px #17102ddd)}@keyframes papoiPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.25) rotate(-8deg)}65%{opacity:1;transform:translate(-50%,-50%) scale(1.12) rotate(2deg)}100%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0)}}@keyframes sparkle{from{transform:translateY(0) scale(.9);opacity:.7}to{transform:translateY(-8px) scale(1.1);opacity:1}}
@@ -19,6 +19,7 @@
 <div id="hud"><span id="score">💩 0</span><span id="level">NIVEL 1</span><span id="lives">❤️❤️❤️</span><span id="power"></span></div>
 <div id="hint">← → moverte · ESPACIO / ↑ saltar · en el celular usá los botones</div>
 <div id="message"></div>
+<button id="newGame">NUEVO JUEGO</button>
 <div id="controls"><div class="pad"><button class="ctrl" id="left">◀</button><button class="ctrl" id="right">▶</button></div><button class="ctrl" id="jump">SALTAR</button></div>
 <script>
 (()=>{
@@ -34,29 +35,25 @@ function resetLevel(){
  worldW=level===1?3900:3900+level*420;bedX=worldW-145;
  player.x=100;player.y=ground()-64;player.vx=0;player.vy=0;player.onGround=false;camera=0;invulnerable=90;
  poops=[];drinks=[];sofis=[];platforms=[];obstacles=[];
- // El recorrido empieza enseguida: escalones, premios y enemigos desde la primera pantalla.
+ // Menos plataformas, más separadas y con saltos alcanzables.
  const heights=[66,104,78,116,72,108,82,120,76,110,86,118];
- for(let i=0,x=210;x<worldW-300;x+=155,i++){
-   const h=heights[i%heights.length]+(level>1?(i%2)*8:0);
-   platforms.push({x,y:ground()-h,w:150+(i%3)*12,h:20});
+ for(let i=0,x=250;x<worldW-300;x+=225,i++){
+  const hh=heights[i%heights.length]+(level>1?(i%2)*8:0);
+  platforms.push({x,y:ground()-hh,w:128+(i%3)*8,h:20});
  }
- // Coleccionables abundantes y visibles desde el arranque.
- // Cacas en suelo y plataformas: hay que saltar para conseguirlas.
- for(let x=155;x<worldW-180;x+=125+Math.random()*65){
-   if(platforms.length&&Math.random()<.58){const p=platforms[Math.floor(Math.random()*platforms.length)];poops.push({x:p.x+24+Math.random()*(p.w-48),y:p.y-24,got:false});}
-   else poops.push({x,y:ground()-20,got:false});
+ // Coleccionables repartidos entre el suelo y algunas plataformas.
+ for(let x=155;x<worldW-180;x+=150+Math.random()*75){
+  if(platforms.length&&Math.random()<.48){const p=platforms[Math.floor(Math.random()*platforms.length)];poops.push({x:p.x+24+Math.random()*(p.w-48),y:p.y-24,got:false});}
+  else poops.push({x,y:ground()-20,got:false});
  }
- // Bebida temprana para que el jugador descubra el poder durante el primer tramo.
  for(let x=560;x<worldW-300;x+=level===1?1120:980)drinks.push({x,y:ground()-30,got:false});
- // Rocas y pinchos que se esquivan saltando.
- for(let x=430;x<worldW-260;x+=470+Math.random()*130)obstacles.push({x,y:ground()-25,w:Math.random()<.55?42:58,h:25,type:Math.random()<.55?'rock':'spikes'});
- const enemyStep=level===1?560:430;
- // Sofis patrullan las plataformas elevadas y obligan a enfrentarlas en altura.
- const elevated=platforms.filter((p,i)=>i%2===0);
- for(const p of elevated){
-   sofis.push({x:p.x+p.w*.5,y:p.y-68,alive:true,dir:Math.random()<.5?-1:1,minX:p.x+8,maxX:p.x+p.w-48,platform:true});
- }
- for(let x=760;x<worldW-220;x+=enemyStep)sofis.push({x,y:ground()-68,alive:true,dir:Math.random()<.5?-1:1,minX:x-65,maxX:x+65,platform:false});
+ // Pinchos sobre algunas plataformas: no todas tienen peligro.
+ platforms.forEach((p,i)=>{if(i%5===2)obstacles.push({x:p.x+p.w*.48,y:p.y-24,w:54,h:24,type:'spikes',platform:true});});
+ // Obstáculos del suelo más espaciados.
+ for(let x=520;x<worldW-260;x+=700+Math.random()*180)obstacles.push({x,y:ground()-25,w:Math.random()<.55?42:58,h:25,type:Math.random()<.55?'rock':'spikes'});
+ // Pocas Sofis, separadas y solo patrullando el suelo.
+ const enemyStep=level===1?1050:950;
+ for(let x=900;x<worldW-220;x+=enemyStep)sofis.push({x,y:ground()-68,alive:true,dir:Math.random()<.5?-1:1,minX:x-75,maxX:x+75,platform:false});
 }
 resetLevel();player.y=ground()-64;
 function say(t){const el=document.getElementById('message');el.textContent=t;el.classList.toggle('super',t.includes('SÚPER PAPOI'));el.style.display='block';el.style.animation='none';void el.offsetWidth;el.style.animation='papoiPop .58s cubic-bezier(.15,1.6,.35,1) both';toast=100}
@@ -241,9 +238,26 @@ function drawObstacle(o){
 }
 function drawPoop(x,y){
  ctx.save();ctx.translate(x,y);
- ctx.fillStyle='#51301f';ctx.strokeStyle='#321d18';ctx.lineWidth=1.8;
- ctx.beginPath();ctx.moveTo(-11,1);ctx.bezierCurveTo(-15,-7,-7,-10,-4,-8);ctx.bezierCurveTo(-7,-17,3,-18,5,-10);ctx.bezierCurveTo(14,-12,15,-3,11,1);ctx.quadraticCurveTo(12,8,6,9);ctx.lineTo(-7,9);ctx.quadraticCurveTo(-14,8,-11,1);ctx.closePath();ctx.fill();ctx.stroke();
- ctx.fillStyle='#9b6741';ctx.beginPath();ctx.ellipse(-3,-8,3,1.5,-.4,0,Math.PI*2);ctx.fill();
+ // Silueta clásica de emoji: base ancha, capas redondeadas y punta curva.
+ const g=ctx.createLinearGradient(-12,-18,13,12);
+ g.addColorStop(0,'#b9783e');g.addColorStop(.35,'#87502b');g.addColorStop(.72,'#63351f');g.addColorStop(1,'#3d2119');
+ ctx.fillStyle=g;ctx.strokeStyle='#482719';ctx.lineWidth=1.8;
+ ctx.beginPath();
+ ctx.moveTo(-13,8);
+ ctx.bezierCurveTo(-18,5,-17,-3,-11,-5);
+ ctx.bezierCurveTo(-15,-12,-8,-17,-2,-13);
+ ctx.bezierCurveTo(-2,-22,8,-23,10,-14);
+ ctx.bezierCurveTo(18,-12,17,-4,12,0);
+ ctx.bezierCurveTo(17,5,13,10,7,10);
+ ctx.lineTo(-8,10);ctx.closePath();ctx.fill();ctx.stroke();
+ // Brillo suave y cara simpática tipo emoji.
+ ctx.fillStyle='#e4a66a';ctx.globalAlpha=.72;
+ ctx.beginPath();ctx.ellipse(-7,-7,3.3,2.1,-.5,0,Math.PI*2);ctx.fill();
+ ctx.globalAlpha=1;
+ ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(-4,-2,2.5,3.1,0,0,Math.PI*2);ctx.ellipse(5,-2,2.5,3.1,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#302018';ctx.beginPath();ctx.arc(-3.5,-1.5,1.1,0,Math.PI*2);ctx.arc(5.5,-1.5,1.1,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle='#3b2118';ctx.lineWidth=1.5;ctx.lineCap='round';
+ ctx.beginPath();ctx.arc(.5,1,3.5,.18,Math.PI-.18);ctx.stroke();
  ctx.restore();
 }
 function drawDrink(x,y){
@@ -395,6 +409,17 @@ function update(){
  if(toast>0){toast--;if(toast===0)document.getElementById('message').style.display='none'}
 }
 function loop(){update();draw();requestAnimationFrame(loop)}loop();
+function newGame(){
+ level=1;score=0;power=0;toast=0;gameOver=false;win=false;lives=3;invulnerable=90;
+ keys.left=false;keys.right=false;
+ document.getElementById('message').style.display='none';
+ document.getElementById('lives').textContent='❤️❤️❤️';
+ document.getElementById('score').textContent='💩 0';
+ document.getElementById('level').textContent='NIVEL 1';
+ document.getElementById('power').textContent='';
+ resetLevel();player.y=ground()-player.h;
+}
+document.getElementById('newGame').addEventListener('click',newGame);
 function jump(){if(player.onGround&&!gameOver&&!win){player.vy=-14.2;player.onGround=false}}
 addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp',' ','a','d','w'].includes(e.key))e.preventDefault();if(e.key==='ArrowLeft'||e.key==='a')keys.left=true;if(e.key==='ArrowRight'||e.key==='d')keys.right=true;if(e.key==='ArrowUp'||e.key==='w'||e.key===' ')jump()});
 addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='a')keys.left=false;if(e.key==='ArrowRight'||e.key==='d')keys.right=false});
