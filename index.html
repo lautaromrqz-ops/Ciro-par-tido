@@ -167,21 +167,29 @@ const accessoryItems=[
  {id:'backpack',name:'Mochila',emoji:'🎒',price:110},
  {id:'halo',name:'Aureola',emoji:'😇',price:150,currency:'poop'},
  {id:'headphones',name:'Auriculares gamer',emoji:'🎧',price:5,currency:'burger'},
- {id:'bracelet',name:'Pulsera RGB',emoji:'🌈',price:8,currency:'burger'}
+ {id:'bracelet',name:'Pulsera RGB',emoji:'🌈',price:8,currency:'burger'},
+ {id:'heartPlus',name:'Corazón extra permanente',emoji:'💖',price:180,description:'+1 vida máxima',kind:'upgrade'},
+ {id:'shield',name:'Escudo protector',emoji:'🛡️',price:12,currency:'burger',description:'Bloquea un golpe por nivel',kind:'upgrade'},
+ {id:'runner',name:'Zapatillas veloces',emoji:'👟',price:130,description:'Ciro corre más rápido',kind:'upgrade'},
+ {id:'jumper',name:'Botas de salto',emoji:'🥾',price:15,currency:'burger',description:'Permiten un salto extra en el aire',kind:'upgrade'},
+ {id:'battery',name:'Batería Monster XL',emoji:'🔋',price:200,description:'La Monster dura un 50% más',kind:'upgrade'}
 ];
 let poopCoins=0,burgerCoins=0,ownedAccessories=[],equippedAccessory='';
 try{poopCoins=Math.max(0,Number(localStorage.getItem('ciroPoopCoins'))||0);burgerCoins=Math.max(0,Number(localStorage.getItem('ciroBurgerCoins'))||0);ownedAccessories=JSON.parse(localStorage.getItem('ciroOwnedAccessories')||'[]');equippedAccessory=localStorage.getItem('ciroEquippedAccessory')||'';}catch(e){}
+maxLives=3+(ownedAccessories.includes('heartPlus')?1:0);lives=maxLives;
+let shieldReady=true,airJumpUsed=false;
 function saveShop(){try{localStorage.setItem('ciroPoopCoins',String(poopCoins));localStorage.setItem('ciroBurgerCoins',String(burgerCoins));localStorage.setItem('ciroOwnedAccessories',JSON.stringify(ownedAccessories));localStorage.setItem('ciroEquippedAccessory',equippedAccessory);}catch(e){}}
 function updateCoinHud(){const el=document.getElementById('coinCount');if(el)el.textContent='💩 '+poopCoins;const burgerEl=document.getElementById('burgerCount');if(burgerEl)burgerEl.textContent='🍔 '+burgerCoins;const bal=document.getElementById('shopBalance');if(bal)bal.textContent='Saldo: 💩 '+poopCoins+'   🍔 '+burgerCoins;}
 function renderShop(){
  const grid=document.getElementById('shopGrid');if(!grid)return;
  grid.innerHTML=accessoryItems.map(item=>{
   const owned=ownedAccessories.includes(item.id),equipped=equippedAccessory===item.id;
-  const action=equipped?'PUESTO':owned?'EQUIPAR':'COMPRAR';
+  const isUpgrade=item.kind==='upgrade';
+  const action=isUpgrade?(owned?'MEJORADO':'COMPRAR'):(equipped?'PUESTO':owned?'EQUIPAR':'COMPRAR');
   const balance=item.currency==='burger'?burgerCoins:poopCoins;
   const currencyIcon=item.currency==='burger'?'🍔':'💩';
-  const disabled=equipped||(!owned&&balance<item.price);
-  return '<article class="shopItem"><span class="emoji">'+item.emoji+'</span><b>'+item.name+'</b><small>'+(owned?'Ya es tuyo':(currencyIcon+' '+item.price))+'</small><button data-accessory="'+item.id+'" '+(disabled?'disabled':'')+'>'+action+'</button></article>';
+  const disabled=(isUpgrade&&owned)||(!isUpgrade&&equipped)||(!owned&&balance<item.price);
+  return '<article class="shopItem"><span class="emoji">'+item.emoji+'</span><b>'+item.name+'</b><small>'+(item.description|| (owned?'Ya es tuyo':(currencyIcon+' '+item.price)))+'</small><small>'+(owned?(isUpgrade?'Mejora activa':'Ya es tuyo'):(currencyIcon+' '+item.price))+'</small><button data-accessory="'+item.id+'" '+(disabled?'disabled':'')+'>'+action+'</button></article>';
  }).join('');
  updateCoinHud();
 }
@@ -191,8 +199,9 @@ document.getElementById('shopClose').addEventListener('click',()=>document.getEl
 document.getElementById('shopGrid').addEventListener('click',e=>{
  const btn=e.target.closest('button[data-accessory]');if(!btn)return;
  const item=accessoryItems.find(x=>x.id===btn.dataset.accessory);if(!item)return;
+ if(item.kind==='upgrade'&&ownedAccessories.includes(item.id))return;
  if(ownedAccessories.includes(item.id)){equippedAccessory=item.id;}
- else if((item.currency==='burger'?burgerCoins:poopCoins)>=item.price){if(item.currency==='burger')burgerCoins-=item.price;else poopCoins-=item.price;ownedAccessories.push(item.id);equippedAccessory=item.id;saveShop();}
+ else if((item.currency==='burger'?burgerCoins:poopCoins)>=item.price){if(item.currency==='burger')burgerCoins-=item.price;else poopCoins-=item.price;ownedAccessories.push(item.id);if(item.kind!=='upgrade')equippedAccessory=item.id;if(item.id==='heartPlus'){maxLives=4;lives=Math.min(maxLives,lives+1);updateLivesHud();}saveShop();}
  else return;
  saveShop();renderShop();
 });
@@ -203,7 +212,7 @@ function resetLevel(){
  // 30 niveles: la distancia crece de a poco para que nunca se vuelva interminable.
  const difficulty=(Math.min(30,Math.max(1,level))-1)/29;
  worldW=3900+(level-1)*55;bedX=worldW-(level>=30?255:145);
- player.x=100;player.y=ground()-player.h;player.vx=0;player.vy=0;player.onGround=false;camera=0;invulnerable=100;
+ player.x=100;player.y=ground()-player.h;player.vx=0;player.vy=0;player.onGround=false;camera=0;invulnerable=100;shieldReady=true;airJumpUsed=false;
  poops=[];drinks=[];burgers=[];sofis=[];platforms=[];obstacles=[];heartPickups=[];boss=null;
  if(level%5===0){const bx=bedX-310;boss={x:bx,y:ground()-78,w:82,h:78,hp:3,maxHp:3,dir:1,minX:bx-95,maxX:bx+95,invuln:0,defeated:false};}
  // Los saltos aumentan gradualmente, pero la altura y los huecos se mantienen dentro del alcance.
@@ -265,7 +274,7 @@ function ciroSpeak(words){
  }catch(e){}
 }
 function say(t){const el=document.getElementById('message');const isPapoi=t.toUpperCase().includes('PAPOI');const isMonster=t.includes('MONSTER');el.textContent=t;el.classList.toggle('super',t.includes('SÚPER PAPOI'));el.classList.toggle('monster',isMonster);el.classList.toggle('compact',!isPapoi&&!isMonster);el.style.display='block';el.style.animation='none';void el.offsetWidth;el.style.animation=isMonster?'monsterToast .28s ease-out both':'papoiPop .58s cubic-bezier(.15,1.6,.35,1) both';toast=100}
-function loseLife(){if(invulnerable>0||gameOver||win)return;playSfx('hurt');lives--;invulnerable=110;player.x=Math.max(80,player.x-105);player.y=ground()-player.h;player.vy=0;player.onGround=true;power=0;updateLivesHud();if(lives<=0){gameOver=true;playSfx('lose');say("¡FIN DEL JUEGO!");}else say("¡PERDISTE UNA VIDA!");}
+function loseLife(){if(invulnerable>0||gameOver||win)return;if(ownedAccessories.includes('shield')&&shieldReady){shieldReady=false;invulnerable=110;playSfx('heart');say('🛡️ ¡ESCUDO ACTIVADO!');return;}playSfx('hurt');lives--;invulnerable=110;player.x=Math.max(80,player.x-105);player.y=ground()-player.h;player.vy=0;player.onGround=true;power=0;updateLivesHud();if(lives<=0){gameOver=true;playSfx('lose');say("¡FIN DEL JUEGO!");}else say("¡PERDISTE UNA VIDA!");}
 function rounded(x,y,w,h,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
 function outlineRound(x,y,w,h,r,fill,stroke='#34283d',sw=2){
  ctx.fillStyle=fill;ctx.strokeStyle=stroke;ctx.lineWidth=sw;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();ctx.stroke();
@@ -792,7 +801,7 @@ function update(){
  updateFarts();
  if(gameOver||win)return;
  if(invulnerable>0)invulnerable--;
- let speed=power>0?7.6:4.4;
+ let speed=power>0?7.6:4.4;if(ownedAccessories.includes('runner'))speed+=.8;
  player.vx=0;if(keys.left){player.vx=-speed;player.face=-1}if(keys.right){player.vx=speed;player.face=1}
  player.x+=player.vx;player.x=Math.max(0,Math.min(worldW-player.w,player.x));
  const previousBottom=player.y+player.h;
@@ -809,9 +818,10 @@ function update(){
  if(!player.onGround&&player.y+player.h>=ground()){
    player.y=ground()-player.h;player.vy=0;player.onGround=true;
  }
+ if(player.onGround)airJumpUsed=false;
  obstacles.forEach(o=>{const hit=player.x+player.w>o.x+5&&player.x<o.x+o.w-5&&player.y+player.h>o.y+5&&player.y<o.y+o.h;if(hit&&o.type!=='rock'&&invulnerable<=0)loseLife();});
  poops.forEach(p=>{if(!p.got&&Math.abs((player.x+player.w/2)-p.x)<30&&Math.abs((player.y+player.h/2)-p.y)<44){p.got=true;score++;poopCoins++;saveShop();updateCoinHud();playSfx('poop');if(score%10===0){playSfx('papoi');const shout=score>=30?'¡Súper papoi!':'¡Papoi!';say(shout);ciroSpeak(shout)}}});
- drinks.forEach(d=>{if(!d.got&&Math.abs((player.x+player.w/2)-d.x)<35&&Math.abs((player.y+player.h/2)-d.y)<50){d.got=true;power=720;playSfx('drink');say('⚡ MONSTER: ¡MÁS VELOCIDAD!')}});
+ drinks.forEach(d=>{if(!d.got&&Math.abs((player.x+player.w/2)-d.x)<35&&Math.abs((player.y+player.h/2)-d.y)<50){d.got=true;power=ownedAccessories.includes('battery')?1080:720;playSfx('drink');say('⚡ MONSTER: ¡MÁS VELOCIDAD!')}});
  burgers.forEach(b=>{if(!b.got&&Math.abs((player.x+player.w/2)-b.x)<35&&Math.abs((player.y+player.h/2)-b.y)<50){b.got=true;burgerCoins++;saveShop();updateCoinHud();playSfx('poop');say('¡SÚPER PAPOI! 🍔')}});
  heartPickups.forEach(h=>{if(!h.got&&lives<maxLives&&Math.abs((player.x+player.w/2)-h.x)<34&&Math.abs((player.y+player.h/2)-h.y)<48){h.got=true;lives=Math.min(maxLives,lives+1);updateLivesHud();playSfx('heart');say('¡VIDA EXTRA! ❤️')}});
  if(power>0)power--;
@@ -837,7 +847,7 @@ function newGame(){
  resetLevel();player.y=ground()-player.h;
 }
 document.getElementById('newGame').addEventListener('click',newGame);
-function jump(){if(player.onGround&&!gameOver&&!win){player.vy=-14.2;player.onGround=false;emitFart();playSfx('jump')}}
+function jump(){if(gameOver||win||paused)return;if(player.onGround){player.vy=ownedAccessories.includes('jumper')?-15.2:-14.2;player.onGround=false;airJumpUsed=false;emitFart();playSfx('jump');}else if(ownedAccessories.includes('jumper')&&!airJumpUsed){airJumpUsed=true;player.vy=-13.5;emitFart();playSfx('jump');}}
 addEventListener('keydown',e=>{if(e.key==='p'||e.key==='P'){e.preventDefault();setPaused(!paused);return;}if(paused)return;ensureAudio();if(musicEnabled)startMusic();if(['ArrowLeft','ArrowRight','ArrowUp',' ','a','d','w'].includes(e.key))e.preventDefault();if(e.key==='ArrowLeft'||e.key==='a')keys.left=true;if(e.key==='ArrowRight'||e.key==='d')keys.right=true;if(e.key==='ArrowUp'||e.key==='w'||e.key===' ')jump()});
 addEventListener('keyup',e=>{if(paused)return;if(e.key==='ArrowLeft'||e.key==='a')keys.left=false;if(e.key==='ArrowRight'||e.key==='d')keys.right=false});
 function bind(id,k){let b=document.getElementById(id);b.addEventListener('pointerdown',e=>{ensureAudio();if(musicEnabled)startMusic();e.preventDefault();keys[k]=true;b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))}
