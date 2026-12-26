@@ -400,7 +400,7 @@ function update(){
  if(!player.onGround&&player.y+player.h>=ground()){
    player.y=ground()-player.h;player.vy=0;player.onGround=true;
  }
- obstacles.forEach(o=>{const hit=player.x+player.w>o.x+5&&player.x<o.x+o.w-5&&player.y+player.h>o.y+5&&player.y<o.y+o.h;if(hit&&invulnerable<=0)loseLife();});
+ obstacles.forEach(o=>{const hit=player.x+player.w>o.x+5&&player.x<o.x+o.w-5&&player.y+player.h>o.y+5&&player.y<o.y+o.h;if(hit&&o.type!=='rock'&&invulnerable<=0)loseLife();});
  poops.forEach(p=>{if(!p.got&&Math.abs((player.x+player.w/2)-p.x)<30&&Math.abs((player.y+player.h/2)-p.y)<44){p.got=true;score++;if(score%10===0)say(score>=30?'¡SÚPER PAPOI!':'¡PAPOI!')}});
  drinks.forEach(d=>{if(!d.got&&Math.abs((player.x+player.w/2)-d.x)<35&&Math.abs((player.y+player.h/2)-d.y)<50){d.got=true;power=480;say('¡PODER MONSTER!')}});
  if(power>0)power--;
