@@ -788,6 +788,7 @@ function drawExtraLife(x,y){
  const bob=Math.sin(performance.now()*.006+x)*3;ctx.save();ctx.translate(x,y+bob);ctx.shadowColor='#ff477e';ctx.shadowBlur=13;ctx.fillStyle='#ff477e';ctx.beginPath();ctx.moveTo(0,10);ctx.bezierCurveTo(-29,-8,-17,-27,-3,-18);ctx.bezierCurveTo(2,-15,0,-10,0,-10);ctx.bezierCurveTo(0,-10,4,-15,9,-18);ctx.bezierCurveTo(25,-27,31,-7,0,10);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#fff1f6';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#fff';ctx.globalAlpha=.85;ctx.beginPath();ctx.ellipse(-7,-13,3,5,-.5,0,Math.PI*2);ctx.fill();ctx.restore();
 }
 function update(){
+ if(paused)return;
  updateFarts();
  if(gameOver||win)return;
  if(invulnerable>0)invulnerable--;
@@ -816,7 +817,7 @@ function update(){
  if(power>0)power--;
  sofis.forEach(s=>{if(!s.alive)return;s.x+=s.dir*(s.speed||1.05);if(s.platform&&(s.x<s.minX||s.x>s.maxX)){s.dir*=-1;s.x=Math.max(s.minX,Math.min(s.maxX,s.x));}if(Math.abs(player.x-s.x)<37&&Math.abs(player.y-s.y)<55&&invulnerable<=0){if(player.vy>1&&player.y+player.h-12<s.y+30){s.alive=false;player.vy=-10;playSfx('stomp');say('¡SOFI SUPERADA!')}else{loseLife();}}});
  if(boss&&!boss.defeated){if(boss.invuln>0)boss.invuln--;boss.x+=boss.dir*1.15;if(boss.x<boss.minX||boss.x>boss.maxX){boss.dir*=-1;boss.x=Math.max(boss.minX,Math.min(boss.maxX,boss.x));}const touching=player.x+player.w>boss.x+8&&player.x<boss.x+boss.w-8&&player.y+player.h>boss.y+8&&player.y<boss.y+boss.h;if(touching&&invulnerable<=0&&boss.invuln<=0){if(player.vy>1&&player.y+player.h-12<boss.y+35){boss.hp--;boss.invuln=48;player.vy=-11;playSfx('stomp');if(boss.hp<=0){boss.defeated=true;playSfx('win');say('¡JEFE DERROTADO! 🏆');}else{say('¡GOLPE AL JEFE!');}}else{loseLife();}}}
- if(player.x>bedX-25&&(!boss||boss.defeated)){win=true;playSfx('win');if(level>=30){say('¡CAMPEÓN! 30 / 30 🏆');}else{say('¡NIVEL '+level+' COMPLETADO! 🛏️');setTimeout(()=>{if(win){level++;win=false;score=0;resetLevel();document.getElementById('level').textContent='NIVEL '+level+' / 30';say('NIVEL '+level)}},1600)}}
+ if(player.x>bedX-25&&(!boss||boss.defeated)){win=true;playSfx('win');if(level>=30){say('¡CAMPEÓN! 30 / 30 🏆');}else{say('¡NIVEL '+level+' COMPLETADO! 🛏️');setTimeout(()=>{if(win){level++;win=false;score=0;resetLevel();document.getElementById('level').textContent='NIVEL '+level+' / 30 · '+worldNames[worldIndexForLevel(level)];say('NIVEL '+level)}},1600)}}
  camera=Math.max(0,Math.min(worldW-W,player.x-W*.36));
  document.getElementById('score').textContent='💩 '+score;updateCoinHud();
  document.getElementById('level').textContent='NIVEL '+level+' / 30';
