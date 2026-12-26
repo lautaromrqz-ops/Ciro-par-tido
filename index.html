@@ -214,7 +214,7 @@ function resetLevel(){
  worldW=3900+(level-1)*55;bedX=worldW-(level>=30?255:145);
  player.x=100;player.y=ground()-player.h;player.vx=0;player.vy=0;player.onGround=false;camera=0;invulnerable=100;shieldReady=true;airJumpUsed=false;
  poops=[];drinks=[];burgers=[];sofis=[];platforms=[];obstacles=[];heartPickups=[];boss=null;
- if(level%5===0){const finalBoss=level===30,bx=bedX-310,bw=finalBoss?112:82,bh=finalBoss?100:78;boss={x:bx,y:ground()-bh,w:bw,h:bh,hp:3,maxHp:3,dir:1,minX:bx-95,maxX:bx+95,invuln:0,defeated:false};}
+ if(level%5===0){const finalBoss=level===30,bx=bedX-310,bw=finalBoss?112:82,bh=finalBoss?100:78;boss={x:bx,y:ground()-bh,w:bw,h:bh,hp:finalBoss?4:3,maxHp:finalBoss?4:3,dir:1,minX:bx-95,maxX:bx+95,invuln:0,defeated:false};}
  // Los saltos aumentan gradualmente, pero la altura y los huecos se mantienen dentro del alcance.
  const heights=[62,82,68,96,70,90,74,100,76,94,72,98];
  const step=225-Math.min(16,Math.floor((level-1)*.56));
