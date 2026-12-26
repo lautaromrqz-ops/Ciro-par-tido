@@ -32,19 +32,19 @@ function resize(){W=innerWidth;H=innerHeight;const scale=dpr*arcadeScale;canvas.
 addEventListener('resize',resize);resize();
 const keys={left:false,right:false}, ground=()=>H-92;
 let player={x:100,y:0,vx:0,vy:0,w:44,h:66,onGround:false,face:1};
-let camera=0,score=0,level=1,power=0,toast=0,gameOver=false,win=false,lives=3,invulnerable=0;
-let worldW=2600,poops=[],drinks=[],sofis=[],platforms=[],obstacles=[],bedX=2450;
+let camera=0,score=0,level=1,power=0,toast=0,gameOver=false,win=false,lives=3,maxLives=3,invulnerable=0;
+let worldW=2600,poops=[],drinks=[],sofis=[],platforms=[],obstacles=[],heartPickups=[],bedX=2450;
 function resetLevel(){
  worldW=level===1?3900:3900+level*420;bedX=worldW-145;
  player.x=100;player.y=ground()-player.h;player.vx=0;player.vy=0;player.onGround=false;camera=0;invulnerable=90;
- poops=[];drinks=[];sofis=[];platforms=[];obstacles=[];
+ poops=[];drinks=[];sofis=[];platforms=[];obstacles=[];heartPickups=[];
  // Menos plataformas, más separadas y con saltos alcanzables.
  const heights=[66,104,78,116,72,108,82,120,76,110,86,118];
  for(let i=0,x=250;x<worldW-300;x+=225,i++){
   const hh=heights[i%heights.length]+(level>1?(i%2)*8:0);
   platforms.push({x,y:ground()-hh,w:128+(i%3)*8,h:20});
  }
- // Coleccionables repartidos entre el suelo y algunas plataformas.
+ // Una sola vida extra muy escondida por nivel; no aparece si ya tenés el máximo.\n heartPickups.push({x:Math.floor(worldW*.62),y:ground()-34,got:false});\n // Coleccionables repartidos entre el suelo y algunas plataformas.
  for(let x=155;x<worldW-180;x+=150+Math.random()*75){
   if(platforms.length&&Math.random()<.48){const p=platforms[Math.floor(Math.random()*platforms.length)];poops.push({x:p.x+24+Math.random()*(p.w-48),y:p.y-24,got:false});}
   else poops.push({x,y:ground()-20,got:false});
@@ -59,8 +59,8 @@ function resetLevel(){
  for(let x=900;x<worldW-220;x+=enemyStep)sofis.push({x,y:ground()-68,alive:true,dir:Math.random()<.5?-1:1,minX:x-75,maxX:x+75,platform:false});
 }
 resetLevel();player.y=ground()-player.h;
-function say(t){const el=document.getElementById('message');el.textContent=t;el.classList.toggle('super',t.includes('SÚPER PAPOI'));el.style.display='block';el.style.animation='none';void el.offsetWidth;el.style.animation='papoiPop .58s cubic-bezier(.15,1.6,.35,1) both';toast=100}
-function loseLife(){if(invulnerable>0||gameOver||win)return;lives--;invulnerable=110;player.x=Math.max(80,player.x-105);player.y=ground()-player.h;player.vy=0;player.onGround=true;power=0;document.getElementById("lives").textContent="❤️".repeat(lives)+"🖤".repeat(3-lives);if(lives<=0){gameOver=true;say("¡FIN DEL JUEGO!");}else say("¡PERDISTE UNA VIDA!");}
+function updateLivesHud(){document.getElementById('lives').textContent='❤️'.repeat(lives)+'🖤'.repeat(maxLives-lives);}\nfunction say(t){const el=document.getElementById('message');el.textContent=t;el.classList.toggle('super',t.includes('SÚPER PAPOI'));el.style.display='block';el.style.animation='none';void el.offsetWidth;el.style.animation='papoiPop .58s cubic-bezier(.15,1.6,.35,1) both';toast=100}
+function loseLife(){if(invulnerable>0||gameOver||win)return;lives--;invulnerable=110;player.x=Math.max(80,player.x-105);player.y=ground()-player.h;player.vy=0;player.onGround=true;power=0;updateLivesHud();if(lives<=0){gameOver=true;say("¡FIN DEL JUEGO!");}else say("¡PERDISTE UNA VIDA!");}
 function rounded(x,y,w,h,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
 function outlineRound(x,y,w,h,r,fill,stroke='#34283d',sw=2){
  ctx.fillStyle=fill;ctx.strokeStyle=stroke;ctx.lineWidth=sw;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();ctx.stroke();
@@ -150,6 +150,10 @@ const sofiSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="448
 <linearGradient id="sDress" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe5f0"/><stop offset=".35" stop-color="#f39bc1"/><stop offset=".72" stop-color="#d95e98"/><stop offset="1" stop-color="#8f3c70"/></linearGradient>
 <linearGradient id="sHair" x1="0" y1="0" x2=".9" y2="1"><stop stop-color="#bd8659"/><stop offset=".35" stop-color="#875333"/><stop offset=".75" stop-color="#503022"/><stop offset="1" stop-color="#2b1d18"/></linearGradient>
 <filter id="sBlur"><feGaussianBlur stdDeviation="5"/></filter>
+<linearGradient id="sGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff5bf"/><stop offset=".35" stop-color="#d9a84f"/><stop offset=".65" stop-color="#fff0a3"/><stop offset="1" stop-color="#9a6428"/></linearGradient>
+<radialGradient id="sIris"><stop stop-color="#a9c7a4"/><stop offset=".55" stop-color="#658b79"/><stop offset="1" stop-color="#304c43"/></radialGradient>
+<linearGradient id="sLip" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d87983"/><stop offset="1" stop-color="#984753"/></linearGradient>
+<radialGradient id="sPearl"><stop stop-color="#fff"/><stop offset=".7" stop-color="#f5e6d8"/><stop offset="1" stop-color="#bfa9a0"/></radialGradient>
 </defs>
 <ellipse cx="160" cy="433" rx="78" ry="8" fill="#0b1520" opacity=".23" filter="url(#sBlur)"/>
 <!-- Cabello castaño ondulado, a la altura de los hombros -->
@@ -172,6 +176,36 @@ const sofiSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="448
 <g fill="none" stroke-linecap="round"><path d="M105 45Q121 23 139 36Q151 45 137 58Q122 69 113 87M215 45Q199 23 181 36Q169 45 183 58Q198 69 207 87" stroke="#d7a77e" stroke-width="4.5" opacity=".82"/><path d="M111 73Q126 51 141 66Q151 78 137 90M209 73Q194 51 179 66Q169 78 183 90" stroke="#b98258" stroke-width="4"/></g>
 <path d="M122 92Q136 84 150 92M170 92Q184 84 198 92" fill="none" stroke="#76503e" stroke-width="4.5" stroke-linecap="round"/><path d="M125 105Q137 97 150 105Q148 117 138 118Q128 117 125 105ZM170 105Q183 97 195 105Q192 117 182 118Q172 117 170 105Z" fill="#fffaf6" stroke="#a47762" stroke-width="2"/><ellipse cx="139" cy="108" rx="4.2" ry="5.8" fill="#66806c"/><ellipse cx="182" cy="108" rx="4.2" ry="5.8" fill="#66806c"/><circle cx="140" cy="106" r="1.8" fill="#fff"/><circle cx="183" cy="106" r="1.8" fill="#fff"/>
 <path d="M160 108Q157 121 153 128Q160 133 167 128" fill="none" stroke="#c18d78" stroke-width="3" stroke-linecap="round"/><path d="M144 145Q160 153 177 144" fill="none" stroke="#a95f68" stroke-width="3.5" stroke-linecap="round"/><path d="M150 147Q160 150 171 146" fill="none" stroke="#fff0e7" stroke-width="1.8"/><ellipse cx="124" cy="130" rx="10" ry="5" fill="#ed9a9e" opacity=".3"/><ellipse cx="196" cy="130" rx="10" ry="5" fill="#ed9a9e" opacity=".3"/>
+
+<!-- acabado de lujo: mechones definidos, brillo natural y detalles faciales -->
+<g fill="none" stroke-linecap="round">
+ <path d="M99 54Q108 21 137 22Q148 22 155 31M165 31Q177 20 191 24Q218 31 222 62" stroke="#e4b98f" stroke-width="3.2" opacity=".72"/>
+ <path d="M96 93Q91 121 108 139Q119 152 111 171M224 93Q229 121 212 139Q201 152 209 171" stroke="#d9a77e" stroke-width="3" opacity=".8"/>
+ <path d="M107 103Q96 126 112 143M213 103Q224 126 208 143" stroke="#291b16" stroke-width="2.5" opacity=".7"/>
+ <path d="M117 36Q130 24 143 35M177 35Q192 23 205 37M116 158Q124 177 116 194M204 158Q196 177 204 194" stroke="#e0b28a" stroke-width="2" opacity=".55"/>
+</g>
+<!-- ojos más profundos, iris con matices y pestañas finas -->
+<ellipse cx="139" cy="108" rx="4.2" ry="5.8" fill="url(#sIris)"/><ellipse cx="182" cy="108" rx="4.2" ry="5.8" fill="url(#sIris)"/>
+<circle cx="139" cy="108" r="2.1" fill="#182b27"/><circle cx="182" cy="108" r="2.1" fill="#182b27"/>
+<path d="M124 104Q136 96 150 103M170 103Q184 96 196 104" fill="none" stroke="#49302b" stroke-width="2.5" stroke-linecap="round"/>
+<g stroke="#49302b" stroke-width="1.8" stroke-linecap="round"><path d="M127 102l-3-5m8 2-1-5m9 4 1-5m31 5 1-5m8 4 2-5m7 7 4-4"/></g>
+<path d="M145 145Q160 153 176 144Q171 155 160 155Q150 154 145 145Z" fill="url(#sLip)" opacity=".9"/>
+<path d="M151 147Q160 150 170 146" fill="none" stroke="#ffd2ce" stroke-width="1.6" opacity=".9"/>
+<path d="M119 125Q129 136 143 139M201 125Q191 136 177 139" fill="none" stroke="#d99b91" stroke-width="2" opacity=".45"/>
+<!-- pendientes delicados de perla y oro -->
+<path d="M105 123Q98 139 108 148M215 123Q222 139 212 148" fill="none" stroke="url(#sGold)" stroke-width="3"/>
+<circle cx="108" cy="151" r="5.5" fill="url(#sPearl)" stroke="#c69c65" stroke-width="1.5"/><circle cx="212" cy="151" r="5.5" fill="url(#sPearl)" stroke="#c69c65" stroke-width="1.5"/>
+<!-- collar fino con pequeño dije -->
+<path d="M132 163Q160 190 188 163" fill="none" stroke="url(#sGold)" stroke-width="2.7"/>
+<path d="M157 183L160 190L163 183L160 178Z" fill="url(#sGold)" stroke="#a8793c" stroke-width="1"/>
+<circle cx="160" cy="185" r="2.2" fill="#fff4cb"/>
+<!-- bordado fino en el vestido y cintura con acabado satinado -->
+<path d="M93 289Q111 297 125 298M195 298Q209 297 227 289" fill="none" stroke="#ffe7b4" stroke-width="2.2" opacity=".9"/>
+<g fill="url(#sGold)" stroke="#9c6b49" stroke-width=".7">
+ <path d="M111 302l3-5 3 5-3 5Z M125 308l3-5 3 5-3 5Z M192 308l3-5 3 5-3 5Z M206 302l3-5 3 5-3 5Z"/>
+ <circle cx="160" cy="196" r="3.2"/><circle cx="147" cy="191" r="1.8"/><circle cx="173" cy="191" r="1.8"/>
+</g>
+<path d="M104 324Q160 345 216 324" fill="none" stroke="#ffe8f1" stroke-width="2" opacity=".65"/>
 </svg>`;
 function loadSvgSprite(img, svg){img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);}
 loadSvgSprite(ciroSprite,ciroSvg);loadSvgSprite(sofiSprite,sofiSvg);
@@ -362,7 +396,7 @@ function draw(){
  // Efectos de poder, destellos y estela
  if(power>0){for(let i=0;i<3;i++){ctx.strokeStyle=['#eaff74aa','#9dff39aa','#ffffffaa'][i];ctx.lineWidth=3-i*.5;ctx.beginPath();ctx.arc(player.x+player.w/2,player.y+player.h/2,39+i*8,0,Math.PI*2);ctx.stroke()}for(let i=0;i<8;i++){let a=i*Math.PI/4+performance.now()*.003;ctx.fillStyle='#f7ff9b';ctx.beginPath();ctx.arc(player.x+19+Math.cos(a)*54,player.y+31+Math.sin(a)*54,3,0,7);ctx.fill()}}
 }
-function update(){
+function drawExtraLife(x,y){\n const bob=Math.sin(performance.now()*.006+x)*3;ctx.save();ctx.translate(x,y+bob);ctx.shadowColor='#ff477e';ctx.shadowBlur=13;ctx.fillStyle='#ff477e';ctx.beginPath();ctx.moveTo(0,10);ctx.bezierCurveTo(-29,-8,-17,-27,-3,-18);ctx.bezierCurveTo(2,-15,0,-10,0,-10);ctx.bezierCurveTo(0,-10,4,-15,9,-18);ctx.bezierCurveTo(25,-27,31,-7,0,10);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#fff1f6';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#fff';ctx.globalAlpha=.85;ctx.beginPath();ctx.ellipse(-7,-13,3,5,-.5,0,Math.PI*2);ctx.fill();ctx.restore();\n}\nfunction update(){
  if(gameOver||win)return;
  if(invulnerable>0)invulnerable--;
  let speed=power>0?7.2:4.4;
@@ -384,14 +418,14 @@ function update(){
  }
  obstacles.forEach(o=>{const hit=player.x+player.w>o.x+5&&player.x<o.x+o.w-5&&player.y+player.h>o.y+5&&player.y<o.y+o.h;if(hit&&o.type!=='rock'&&invulnerable<=0)loseLife();});
  poops.forEach(p=>{if(!p.got&&Math.abs((player.x+player.w/2)-p.x)<30&&Math.abs((player.y+player.h/2)-p.y)<44){p.got=true;score++;if(score%10===0)say(score>=30?'¡SÚPER PAPOI!':'¡PAPOI!')}});
- drinks.forEach(d=>{if(!d.got&&Math.abs((player.x+player.w/2)-d.x)<35&&Math.abs((player.y+player.h/2)-d.y)<50){d.got=true;power=480;say('¡PODER MONSTER!')}});
+ drinks.forEach(d=>{if(!d.got&&Math.abs((player.x+player.w/2)-d.x)<35&&Math.abs((player.y+player.h/2)-d.y)<50){d.got=true;power=480;say('¡PODER MONSTER!')}});\n heartPickups.forEach(h=>{if(!h.got&&lives<maxLives&&Math.abs((player.x+player.w/2)-h.x)<34&&Math.abs((player.y+player.h/2)-h.y)<48){h.got=true;lives=Math.min(maxLives,lives+1);updateLivesHud();say('¡VIDA EXTRA! ❤️')}});
  if(power>0)power--;
  sofis.forEach(s=>{if(!s.alive)return;s.x+=s.dir*(level===1?1.05:1.25);if(s.platform&&(s.x<s.minX||s.x>s.maxX)){s.dir*=-1;s.x=Math.max(s.minX,Math.min(s.maxX,s.x));}if(Math.abs(player.x-s.x)<37&&Math.abs(player.y-s.y)<55&&invulnerable<=0){if(player.vy>1&&player.y+player.h-12<s.y+30){s.alive=false;player.vy=-10;say('¡SOFI SUPERADA!')}else{loseLife();}}});
  if(player.x>bedX-25){win=true;say('¡NIVEL '+level+' COMPLETADO! 🛏️');setTimeout(()=>{if(win){level++;win=false;score=0;resetLevel();say('NIVEL '+level)}},1600)}
  camera=Math.max(0,Math.min(worldW-W,player.x-W*.36));
  document.getElementById('score').textContent='💩 '+score;
  document.getElementById('level').textContent='NIVEL '+level;
- document.getElementById('lives').textContent='❤️'.repeat(lives)+'🖤'.repeat(3-lives);
+ updateLivesHud();
  document.getElementById('power').textContent=power>0?'⚡ '+Math.ceil(power/60)+'s':'';
  if(toast>0){toast--;if(toast===0)document.getElementById('message').style.display='none'}
 }
@@ -400,7 +434,7 @@ function newGame(){
  level=1;score=0;power=0;toast=0;gameOver=false;win=false;lives=3;invulnerable=90;
  keys.left=false;keys.right=false;
  document.getElementById('message').style.display='none';
- document.getElementById('lives').textContent='❤️❤️❤️';
+ updateLivesHud();
  document.getElementById('score').textContent='💩 0';
  document.getElementById('level').textContent='NIVEL 1';
  document.getElementById('power').textContent='';
