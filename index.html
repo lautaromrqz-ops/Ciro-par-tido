@@ -722,6 +722,65 @@ function draw(){
    ctx.strokeStyle='#9a6842';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(tx+20,base-60);ctx.lineTo(tx-3,base-82);ctx.moveTo(tx+27,base-75);ctx.lineTo(tx+49,base-96);ctx.stroke();
   }
  }
+ // Ambientación de alta densidad: elementos únicos por bioma, con profundidad y textura.
+ // Todo está dibujado en coordenadas del mundo para que el paisaje acompañe la cámara.
+ const detailRand=(n)=>{const v=Math.sin(n*127.1+worldIndex*311.7)*43758.5453;return v-Math.floor(v)};
+ const firstDecor=Math.floor((camera-180)/230)*230;
+ for(let wx=firstDecor;wx<camera+W+250;wx+=230){
+  const x=wx,screenX=x-camera,r=detailRand(Math.floor(wx/230)+31),base=ground()-10;
+  ctx.save();
+  if(worldIndex===0){
+   // Bosque: troncos estriados, raíces, ramas, copas en varios planos y hongos.
+   const h=105+r*82,tw=19+r*13;
+   ctx.fillStyle='#493324';ctx.beginPath();ctx.moveTo(screenX-tw/2,base);ctx.lineTo(screenX-tw*.38,base-h);ctx.quadraticCurveTo(screenX,base-h-8,screenX+tw*.42,base-h);ctx.lineTo(screenX+tw/2,base);ctx.closePath();ctx.fill();
+   ctx.strokeStyle='#9a6843';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(screenX-4,base-12);ctx.lineTo(screenX-2,base-h+12);ctx.moveTo(screenX+5,base-20);ctx.lineTo(screenX+2,base-h+35);ctx.stroke();
+   for(let b=0;b<3;b++){const yy=base-h+30+b*27;ctx.strokeStyle='#533824';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(screenX,yy);ctx.lineTo(screenX+(b%2?1:-1)*(34+b*5),yy-24);ctx.stroke();}
+   for(let c=0;c<5;c++){const ox=screenX+(c-2)*23,oy=base-h-18+Math.abs(c-2)*9;ctx.fillStyle=['#164b31','#21643b','#2e7946','#397f49','#17472f'][c];ctx.beginPath();ctx.ellipse(ox,oy,37,29,((c%2)-.5)*.18,0,Math.PI*2);ctx.fill();ctx.fillStyle='#78a95b66';ctx.beginPath();ctx.ellipse(ox-8,oy-10,17,8,-.3,0,Math.PI*2);ctx.fill();}
+   ctx.fillStyle='#d5a36a';ctx.beginPath();ctx.ellipse(screenX+34,base-5,5,9,.3,0,Math.PI*2);ctx.fill();ctx.fillStyle='#d65e58';ctx.beginPath();ctx.arc(screenX+34,base-12,6,Math.PI,Math.PI*2);ctx.fill();
+  }else if(worldIndex===1){
+   // Ciudad: fachadas con cornisas, ladrillos, persianas, carteles y ventanas iluminadas.
+   const bw=76+r*65,bh=125+r*125,left=screenX-bw/2,top=base-bh;
+   ctx.fillStyle='#25283b';ctx.fillRect(left,top,bw,bh);ctx.fillStyle='#555064';ctx.fillRect(left+5,top+5,bw-10,7);
+   ctx.fillStyle='#8a6870';ctx.fillRect(left-4,top+bh*.28,bw+8,5);ctx.fillRect(left-2,top+bh*.62,bw+4,4);
+   for(let yy=top+20;yy<base-12;yy+=27)for(let xx=left+12;xx<left+bw-9;xx+=24){ctx.fillStyle=detailRand(xx+yy)>.38?'#ffd98a':'#52677b';ctx.fillRect(xx,yy,11,15);ctx.fillStyle='#1d2637';ctx.fillRect(xx+5,yy,2,15);}
+   ctx.fillStyle='#d9a64f';ctx.fillRect(left+bw*.18,top-12,bw*.64,12);ctx.fillStyle='#273347';ctx.fillRect(left+bw*.23,top-28,bw*.54,16);
+   ctx.fillStyle='#ffcf70';ctx.font='bold 9px system-ui';ctx.textAlign='center';ctx.fillText('CIUDAD',screenX,top-17);ctx.textAlign='left';
+   ctx.strokeStyle='#272537';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(screenX,top-28);ctx.lineTo(screenX,top-48);ctx.stroke();ctx.fillStyle='#e9b65c';ctx.beginPath();ctx.arc(screenX,top-50,4,0,Math.PI*2);ctx.fill();
+  }else if(worldIndex===2){
+   // Cueva: estalactitas, estalagmitas, vetas minerales y cristales brillantes.
+   for(let k=0;k<4;k++){const sx=screenX-42+k*27,len=24+detailRand(wx+k*9)*54;ctx.fillStyle=k%2?'#354653':'#273744';ctx.beginPath();ctx.moveTo(sx-13,0);ctx.lineTo(sx+13,0);ctx.lineTo(sx+3,len);ctx.lineTo(sx,len+9);ctx.lineTo(sx-4,len);ctx.closePath();ctx.fill();ctx.strokeStyle='#83949a66';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(sx-5,4);ctx.lineTo(sx,len-7);ctx.stroke();}
+   for(let k=0;k<3;k++){const sx=screenX-28+k*31,hh=35+detailRand(wx+k*13)*48;ctx.fillStyle='#3d4c55';ctx.beginPath();ctx.moveTo(sx-15,base);ctx.lineTo(sx-7,base-hh*.6);ctx.lineTo(sx,base-hh);ctx.lineTo(sx+8,base-hh*.55);ctx.lineTo(sx+17,base);ctx.closePath();ctx.fill();ctx.fillStyle='#70d6d0';ctx.beginPath();ctx.moveTo(sx,base-hh+5);ctx.lineTo(sx+7,base-hh*.5);ctx.lineTo(sx,base-5);ctx.lineTo(sx-5,base-hh*.5);ctx.closePath();ctx.fill();ctx.fillStyle='#d7fff5aa';ctx.fillRect(sx-1,base-hh+9,2,hh*.42);}
+   ctx.strokeStyle='#9b7861';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(screenX-65,base-16);ctx.lineTo(screenX-38,base-24);ctx.lineTo(screenX-19,base-17);ctx.moveTo(screenX+24,base-12);ctx.lineTo(screenX+45,base-20);ctx.lineTo(screenX+66,base-14);ctx.stroke();
+  }else if(worldIndex===3){
+   // Desierto: cactus con brazos, rocas erosionadas, matas secas y arena estratificada.
+   const cx=screenX+10,ch=55+r*75;ctx.fillStyle='#386447';ctx.beginPath();ctx.roundRect(cx-7,base-ch,14,ch,7);ctx.fill();
+   ctx.beginPath();ctx.roundRect(cx-25,base-ch*.66,19,9,5);ctx.roundRect(cx-25,base-ch*.66-25,9,29,5);ctx.roundRect(cx+7,base-ch*.48,20,9,5);ctx.roundRect(cx+19,base-ch*.48-22,9,26,5);ctx.fill();
+   ctx.strokeStyle='#a5c58a';ctx.lineWidth=1;for(let q=-3;q<=3;q++){ctx.beginPath();ctx.moveTo(cx+q*3,base-ch+12);ctx.lineTo(cx+q*3,base-7);ctx.stroke();}
+   ctx.fillStyle='#8e6848';ctx.beginPath();ctx.moveTo(screenX-65,base);ctx.lineTo(screenX-51,base-27);ctx.lineTo(screenX-28,base-37);ctx.lineTo(screenX-7,base-18);ctx.lineTo(screenX+1,base);ctx.closePath();ctx.fill();ctx.fillStyle='#c08b5b';ctx.beginPath();ctx.moveTo(screenX-51,base-27);ctx.lineTo(screenX-28,base-37);ctx.lineTo(screenX-7,base-18);ctx.lineTo(screenX-31,base-22);ctx.closePath();ctx.fill();
+   ctx.strokeStyle='#d9b477';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(screenX-85,base-5);ctx.quadraticCurveTo(screenX-45,base-13,screenX-10,base-4);ctx.stroke();
+  }else if(worldIndex===4){
+   // Reino helado: abetos nevados, carámbanos, bloques de hielo y reflejos.
+   const ht=100+r*75;ctx.fillStyle='#294b62';ctx.beginPath();ctx.moveTo(screenX,base-ht);ctx.lineTo(screenX-39,base-ht*.48);ctx.lineTo(screenX-22,base-ht*.52);ctx.lineTo(screenX-51,base-ht*.2);ctx.lineTo(screenX+51,base-ht*.2);ctx.lineTo(screenX+22,base-ht*.52);ctx.lineTo(screenX+39,base-ht*.48);ctx.closePath();ctx.fill();
+   ctx.fillStyle='#e4f5f5';ctx.beginPath();ctx.moveTo(screenX,base-ht-2);ctx.lineTo(screenX-28,base-ht*.55);ctx.lineTo(screenX-10,base-ht*.59);ctx.lineTo(screenX-38,base-ht*.25);ctx.lineTo(screenX+38,base-ht*.25);ctx.lineTo(screenX+10,base-ht*.59);ctx.lineTo(screenX+28,base-ht*.55);ctx.closePath();ctx.fill();
+   ctx.fillStyle='#9bd7e8';ctx.beginPath();ctx.moveTo(screenX-67,base);ctx.lineTo(screenX-48,base-34);ctx.lineTo(screenX-29,base);ctx.closePath();ctx.fill();ctx.fillStyle='#e1fbff';ctx.beginPath();ctx.moveTo(screenX-48,base-34);ctx.lineTo(screenX-42,base-8);ctx.lineTo(screenX-29,base);ctx.closePath();ctx.fill();
+   ctx.strokeStyle='#d7f8ff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(screenX+53,base-4);ctx.lineTo(screenX+63,base-25);ctx.lineTo(screenX+72,base-4);ctx.stroke();
+  }else{
+   // Volcán: columnas de basalto, grietas de lava, ceniza y fumarolas.
+   const rockW=48+r*35,rockH=90+detailRand(wx+7)*110;ctx.fillStyle='#302a32';ctx.beginPath();ctx.moveTo(screenX-rockW,base);ctx.lineTo(screenX-rockW*.72,base-rockH*.72);ctx.lineTo(screenX-rockW*.25,base-rockH);ctx.lineTo(screenX+rockW*.18,base-rockH*.82);ctx.lineTo(screenX+rockW*.55,base-rockH*.35);ctx.lineTo(screenX+rockW,base);ctx.closePath();ctx.fill();
+   ctx.strokeStyle='#f06b32';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(screenX-12,base-5);ctx.lineTo(screenX-4,base-31);ctx.lineTo(screenX-12,base-52);ctx.moveTo(screenX+14,base-4);ctx.lineTo(screenX+7,base-24);ctx.lineTo(screenX+17,base-43);ctx.stroke();
+   ctx.strokeStyle='#ffb34d';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(screenX-10,base-31);ctx.lineTo(screenX-4,base-39);ctx.moveTo(screenX+9,base-24);ctx.lineTo(screenX+14,base-32);ctx.stroke();
+   ctx.fillStyle='#62505a';ctx.beginPath();ctx.ellipse(screenX+28,base-rockH-14,15,7,-.3,0,Math.PI*2);ctx.fill();ctx.fillStyle='#8d7d83';ctx.beginPath();ctx.ellipse(screenX+42,base-rockH-24,19,7,-.2,0,Math.PI*2);ctx.fill();
+  }
+  ctx.restore();
+ }
+ // Microdetalle del terreno: piedritas, grietas, hierbas, nieve, ceniza y arena.
+ for(let wx=Math.floor((camera-20)/34)*34;wx<camera+W+40;wx+=34){
+  const x=wx-camera,r=detailRand(Math.floor(wx/34)+900),y=ground()-5;
+  if(worldIndex===0||worldIndex===3){ctx.strokeStyle=worldIndex===0?'#b4d887':'#d7b477';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-3-r*4,y-4-r*5);ctx.moveTo(x,y);ctx.lineTo(x+4+r*3,y-3-r*6);ctx.stroke();}
+  else if(worldIndex===1){ctx.fillStyle='#c0a7a0';ctx.fillRect(x,y-2,8,2);ctx.fillStyle='#393343';ctx.fillRect(x+3,y-5,2,3);}
+  else if(worldIndex===2||worldIndex===5){ctx.strokeStyle=worldIndex===2?'#7dd8d0':'#f06a35';ctx.lineWidth=worldIndex===2?1.5:2;ctx.beginPath();ctx.moveTo(x-5,y);ctx.lineTo(x,y-3-r*4);ctx.lineTo(x+5,y);ctx.stroke();}
+  else{ctx.fillStyle='#e4fbff';ctx.beginPath();ctx.ellipse(x,y-2,3+r*3,1.5,0,0,Math.PI*2);ctx.fill();}
+ }
  // Plataformas que coinciden exactamente con las superficies de aterrizaje.
  platforms.forEach(p=>{
    rounded(p.x,p.y,p.w,p.h,3,theme.deep);
