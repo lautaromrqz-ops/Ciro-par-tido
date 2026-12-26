@@ -241,12 +241,17 @@ function resetLevel(){
  // Hamburguesas coleccionables: funcionan como moneda especial para la tienda.
  const burgerStep=1250-Math.floor(difficulty*180);
  for(let x=820;x<worldW-300;x+=burgerStep)burgers.push({x,y:ground()-30,got:false});
- // Los pinchos aparecen más seguido en niveles avanzados, sin bloquear todos los caminos.
- const spikeEvery=Math.max(1,4-Math.floor(difficulty*2));
- platforms.forEach((p,i)=>{if(i%spikeEvery===1){const cluster=level>=12&&i%3===1?2:1;for(let k=0;k<cluster;k++)obstacles.push({x:p.x+p.w*.30+k*22,y:p.y-24,w:38,h:24,type:'spikes',platform:true});}});
- // Muchos más peligros en el suelo, alternando rocas y pinchos para obligar a cambiar de ruta.
- const hazardStep=485-Math.floor(difficulty*105);
- for(let x=390;x<worldW-230;x+=hazardStep+Math.random()*65){obstacles.push({x,y:ground()-25,w:Math.random()<.5?42:54,h:25,type:Math.random()<.38?'rock':'spikes'});if(level>=8&&Math.random()<.42)obstacles.push({x:x+82+Math.random()*35,y:ground()-25,w:44,h:25,type:'spikes'});}
+ // Obstáculos de plataformas: cajones apilados, columnas y pasos estrechos.
+ // Se pueden superar saltando o usando las plataformas; no hay rocas ni pinchos.
+ const obstacleStep=430-Math.floor(difficulty*105);
+ for(let x=390;x<worldW-260;x+=obstacleStep+Math.random()*55){
+  const height=level>=18&&Math.random()<.5?76:level>=8&&Math.random()<.55?58:38;
+  obstacles.push({x,y:ground()-height,w:level>=12?42:38,h:height,type:'crate'});
+  if(level>=7&&Math.random()<.48)obstacles.push({x:x+42,y:ground()-38,w:38,h:38,type:'crate'});
+  if(level>=14&&Math.random()<.35)obstacles.push({x:x+105,y:ground()-92,w:34,h:92,type:'pillar'});
+ }
+ // Bloques elevados que obligan a cambiar de plataforma y calcular el salto.
+ platforms.forEach((p,i)=>{if(level>=6&&i%4===2)obstacles.push({x:p.x+p.w*.42,y:p.y-42,w:30,h:42,type:'crate',platform:true});});
  // Tres clases de Sofía: básica, blindada y tiradora.
  const enemyStep=720-Math.floor(difficulty*230);
  for(let x=650;x<worldW-200;x+=enemyStep){
@@ -550,12 +555,15 @@ function drawSofi(x,y){
 }
 function drawObstacle(o){
  ctx.save();
- if(o.type==='rock'){
-  const g=ctx.createLinearGradient(o.x,o.y,o.x+o.w,o.y+o.h);g.addColorStop(0,'#c1b3a5');g.addColorStop(.5,'#82756e');g.addColorStop(1,'#403b40');
-  ctx.fillStyle=g;ctx.strokeStyle='#39333a';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(o.x,o.y+o.h);ctx.lineTo(o.x+5,o.y+10);ctx.lineTo(o.x+18,o.y);ctx.lineTo(o.x+o.w-8,o.y+4);ctx.lineTo(o.x+o.w,o.y+o.h);ctx.closePath();ctx.fill();ctx.stroke();
+ if(o.type==='pillar'){
+  const g=ctx.createLinearGradient(o.x,o.y,o.x+o.w,o.y);g.addColorStop(0,'#493d55');g.addColorStop(.45,'#b28b65');g.addColorStop(1,'#59445b');
+  ctx.fillStyle=g;ctx.strokeStyle='#30263b';ctx.lineWidth=3;ctx.fillRect(o.x,o.y,o.w,o.h);ctx.strokeRect(o.x,o.y,o.w,o.h);
+  ctx.fillStyle='#e9c99a';ctx.fillRect(o.x+5,o.y+8,5,o.h-16);ctx.fillStyle='#382d43';ctx.fillRect(o.x-4,o.y,o.w+8,9);ctx.fillRect(o.x-4,o.y+o.h-9,o.w+8,9);
  }else{
-  ctx.fillStyle='#d0d4d5';ctx.strokeStyle='#55545c';ctx.lineWidth=2;
-  for(let i=0;i<3;i++){const x=o.x+i*18;ctx.beginPath();ctx.moveTo(x,o.y+o.h);ctx.lineTo(x+9,o.y);ctx.lineTo(x+18,o.y+o.h);ctx.closePath();ctx.fill();ctx.stroke()}
+  const g=ctx.createLinearGradient(o.x,o.y,o.x+o.w,o.y+o.h);g.addColorStop(0,'#d69a5c');g.addColorStop(.5,'#98603b');g.addColorStop(1,'#573b32');
+  ctx.fillStyle=g;ctx.strokeStyle='#392820';ctx.lineWidth=3;ctx.fillRect(o.x,o.y,o.w,o.h);ctx.strokeRect(o.x,o.y,o.w,o.h);
+  ctx.strokeStyle='#e8b77b';ctx.lineWidth=3;ctx.strokeRect(o.x+5,o.y+5,o.w-10,o.h-10);
+  ctx.beginPath();ctx.moveTo(o.x+5,o.y+5);ctx.lineTo(o.x+o.w-5,o.y+o.h-5);ctx.moveTo(o.x+o.w-5,o.y+5);ctx.lineTo(o.x+5,o.y+o.h-5);ctx.stroke();
  }
  ctx.restore();
 }
@@ -941,7 +949,7 @@ function update(){
    player.y=ground()-player.h;player.vy=0;player.onGround=true;
  }
  if(player.onGround)airJumpUsed=false;
- obstacles.forEach(o=>{const hit=player.x+player.w>o.x+5&&player.x<o.x+o.w-5&&player.y+player.h>o.y+5&&player.y<o.y+o.h;if(hit&&o.type!=='rock'&&invulnerable<=0)loseLife();});
+ obstacles.forEach(o=>{const hit=player.x+player.w>o.x+5&&player.x<o.x+o.w-5&&player.y+player.h>o.y+5&&player.y<o.y+o.h;if(hit&&invulnerable<=0)loseLife();});
  poops.forEach(p=>{if(!p.got&&Math.abs((player.x+player.w/2)-p.x)<30&&Math.abs((player.y+player.h/2)-p.y)<44){p.got=true;score++;poopCoins++;saveShop();updateCoinHud();playSfx('poop');if(score%10===0){playSfx('papoi');const shout=score>=30?'¡Súper papoi!':'¡Papoi!';say(shout);ciroSpeak(shout)}}});
  drinks.forEach(d=>{if(!d.got&&Math.abs((player.x+player.w/2)-d.x)<35&&Math.abs((player.y+player.h/2)-d.y)<50){d.got=true;power=ownedAccessories.includes('battery')?1080:720;playSfx('drink');say('⚡ MONSTER: ¡MÁS VELOCIDAD!')}});
  burgers.forEach(b=>{if(!b.got&&Math.abs((player.x+player.w/2)-b.x)<35&&Math.abs((player.y+player.h/2)-b.y)<50){b.got=true;burgerCoins++;saveShop();updateCoinHud();playSfx('poop');say('¡SÚPER PAPOI! 🍔')}});
