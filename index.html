@@ -25,7 +25,7 @@
 .shopItem .emoji{font-size:32px;display:block;text-align:center}.shopItem b{display:block;text-align:center;font-size:14px}.shopItem small{display:block;text-align:center;color:#d6cce7;margin:3px 0 8px}
 .shopItem button,.shopClose{width:100%;border:0;border-radius:9px;padding:8px;background:linear-gradient(145deg,#f4c65d,#d68a32);color:#34200c;font-weight:900;touch-action:manipulation}
 .shopItem button:disabled{opacity:.55}.shopClose{width:auto;background:#655b80;color:white}
-\n#message.monster{top:12%;font-size:clamp(14px,3.8vw,24px);letter-spacing:.3px;padding:7px 13px;border:1px solid #9cff72;border-radius:12px;background:linear-gradient(180deg,#183c24ee,#071b12ee);color:#dfffca;-webkit-text-fill-color:#dfffca;-webkit-text-stroke:0;filter:drop-shadow(0 3px 5px #000b);text-shadow:0 1px 2px #000;white-space:normal;max-width:86vw;line-height:1.15}#message.monster::before{display:none}\n
+\n#message.monster{top:6%;font-size:clamp(10px,2.5vw,14px);letter-spacing:.1px;padding:3px 7px;border:1px solid #9cff72;border-radius:7px;background:linear-gradient(180deg,#183c24ee,#071b12ee);color:#dfffca;-webkit-text-fill-color:#dfffca;-webkit-text-stroke:0;filter:drop-shadow(0 2px 3px #000b);text-shadow:0 1px 2px #000;white-space:nowrap;max-width:92vw;line-height:1}#message.monster::before{display:none}\n
 #message.compact{top:12%;font-size:clamp(13px,3.4vw,21px);letter-spacing:.2px;padding:6px 11px;border:1px solid #ffffff70;border-radius:10px;background:#101a22eF;color:#fff;-webkit-text-fill-color:#fff;-webkit-text-stroke:0;filter:drop-shadow(0 3px 5px #000b);text-shadow:0 1px 2px #000;white-space:normal;max-width:86vw;line-height:1.15}#message.compact::before{display:none}
 </style>
 </head>
@@ -235,7 +235,7 @@ function ciroSpeak(words){
   }
  }catch(e){}
 }
-function say(t){const el=document.getElementById('message');const isPapoi=t.toUpperCase().includes('PAPOI');el.textContent=t;el.classList.toggle('super',t.includes('SÚPER PAPOI'));el.classList.toggle('monster',t.includes('MONSTER'));el.classList.toggle('compact',!isPapoi);el.style.display='block';el.style.animation='none';void el.offsetWidth;el.style.animation='papoiPop .58s cubic-bezier(.15,1.6,.35,1) both';toast=100}
+function say(t){const el=document.getElementById('message');const isPapoi=t.toUpperCase().includes('PAPOI');el.textContent=t;el.classList.toggle('super',t.includes('SÚPER PAPOI'));el.classList.toggle('monster',t.includes('MONSTER'));el.classList.toggle('compact',!isPapoi&&!t.includes('MONSTER'));el.style.display='block';el.style.animation='none';void el.offsetWidth;el.style.animation='papoiPop .58s cubic-bezier(.15,1.6,.35,1) both';toast=100}
 function loseLife(){if(invulnerable>0||gameOver||win)return;playSfx('hurt');lives--;invulnerable=110;player.x=Math.max(80,player.x-105);player.y=ground()-player.h;player.vy=0;player.onGround=true;power=0;updateLivesHud();if(lives<=0){gameOver=true;playSfx('lose');say("¡FIN DEL JUEGO!");}else say("¡PERDISTE UNA VIDA!");}
 function rounded(x,y,w,h,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
 function outlineRound(x,y,w,h,r,fill,stroke='#34283d',sw=2){
