@@ -1,30 +1,34 @@
 # Ciro par-tido — Godot 4
 
-Proyecto de reconstrucción del juego como plataforma arcade 2D para Godot 4.3+.
+Proyecto de plataformas arcade 2D para Godot 4.3 o superior.
 
-## Abrir el proyecto
-1. Descargá o cloná esta rama del repositorio.
+## Abrir
+1. Descargá el ZIP de esta rama.
 2. En Godot 4, elegí **Importar** y seleccioná `godot4/project.godot`.
 3. Abrí el proyecto y ejecutá la escena principal.
 
 ## Controles
 - PC: A/D o flechas para moverse; Espacio o flecha arriba para saltar.
-- Android: controles táctiles izquierda, derecha y salto.
-- Botón de pausa: nuevo juego o continuar.
-- Botón tienda: canje de hamburguesas por vida extra o protección.
+- Android: botones táctiles izquierda, derecha y salto.
+- Pausa: continuar o empezar una partida nueva.
+- Tienda: canjeá hamburguesas por vida extra o protección.
+- Música: botón para activar/desactivar la melodía.
 
-## Contenido implementado en esta base
-- Progresión de 30 niveles generados con dificultad creciente.
-- Cámara lateral, suelo y plataformas con colisión.
-- Coleccionables de papoi, hamburguesas, corazones y Monster.
-- Tres vidas iniciales, invulnerabilidad temporal y reaparición.
-- Enemigos que patrullan y pueden ser derrotados saltando encima.
-- Jefa final Sofía con cuatro puntos de vida.
-- Meta final con montaña de hamburguesas y PC gamer.
-- HUD y controles táctiles.
+## Sistemas incluidos en esta versión
+- 30 niveles con distribución generada y dificultad creciente.
+- Cámara lateral, suelo y plataformas con colisiones.
+- Ciro con su musculosa gris, yeso y cabello negro enrulado.
+- Movimiento con balanceo, humo verde al saltar y parpadeo al recibir daño.
+- Coleccionables: papois, hamburguesas, corazones y latas Monster.
+- Monster aumenta temporalmente la velocidad.
+- Tres vidas iniciales; corazones de recuperación en niveles pares.
+- Enemigos patrulleros, trampas de pinchos y saltos para derrotarlos.
+- Jefa final Sofía, arte original ampliado y cuatro puntos de vida.
+- Meta con montaña de hamburguesas y PC gamer.
+- Música chiptune original generada por el juego y efectos sonoros de recolección.
 
 ## Dirección visual
-La captura de referencia del usuario es el objetivo visual obligatorio: pixel art arcade de alta calidad, contornos definidos, personaje Ciro reconocible, escenarios urbanos de ladrillo y césped, fondos por capas, enemigos expresivos y HUD de consola portátil. Ver `ART_DIRECTION.md`.
+La captura de referencia del usuario define el estilo: plataformas arcade 2D, personaje ilustrado con contornos fuertes, ladrillos y césped detallados, cielo azul, skyline, HUD de alto contraste y controles táctiles grandes. Ver `ART_DIRECTION.md`.
 
-## Estado honesto
-Esta rama contiene una primera versión jugable/prototipo del sistema y arte dibujado por código/SVG. Todavía NO es una versión final con spritesheets profesionales, animaciones completas, música, todos los diseños de Sofía y jefes, ni se ha validado ejecutándola en el editor Godot. Esos pasos requieren pruebas en Godot y una pasada artística adicional antes de generar un APK final.
+## Estado de desarrollo
+Esta es una base ampliada de desarrollo, no una versión final certificada. El arte de Ciro y Sofía está en SVG; el escenario y varios elementos se dibujan desde Godot. La animación de movimiento de Ciro es actualmente una animación ligera de balanceo, no un spritesheet completo. Falta ejecutar pruebas dentro del editor Godot 4, ajustar el rendimiento en Android y completar más animaciones y pulido visual antes de publicar un APK.
