@@ -262,6 +262,18 @@ function resetLevel(){
   if(type==='tiradora'){hp=3;speed=.72+difficulty*.18;}
   sofis.push({x,y:ground()-68,alive:true,dir:Math.random()<.5?-1:1,minX:x-105,maxX:x+105,platform:false,type,hp,maxHp:hp,speed,shotTimer:level>=15?58:level>=7?76:100});
  }
+ // Algunas Sofías también aparecen sobre plataformas: vigilan los saltos y pueden disparar desde arriba.
+ platforms.forEach((p,i)=>{
+  if(level>=3&&i%3===1&&Math.random()<(level>=15?.72:.52)&&p.w>=92){
+   const roll=Math.random();let type='normal';
+   if(level>=7&&roll<.42)type='tiradora';else if(level>=5&&roll<.76)type='tanque';
+   let hp=1,speed=1.05+difficulty*.35;
+   if(type==='tanque'){hp=4;speed=1.25+difficulty*.4;}
+   if(type==='tiradora'){hp=3;speed=.55+difficulty*.12;}
+   const minX=p.x+3,maxX=p.x+p.w-53,x=minX+Math.random()*Math.max(1,maxX-minX);
+   sofis.push({x,y:p.y-68,alive:true,dir:Math.random()<.5?-1:1,minX,maxX,platform:true,type,hp,maxHp:hp,speed,shotTimer:level>=15?52:level>=7?72:95});
+  }
+ });
 }
 resetLevel();player.y=ground()-player.h;
 function updateLivesHud(){document.getElementById('lives').textContent='❤️'.repeat(lives)+'🖤'.repeat(maxLives-lives);}
