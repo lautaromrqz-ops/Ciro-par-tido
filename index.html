@@ -36,9 +36,9 @@ function resetLevel(){
  poops=[];drinks=[];sofis=[];platforms=[];obstacles=[];
  // El recorrido empieza enseguida: escalones, premios y enemigos desde la primera pantalla.
  const heights=[66,104,78,116,72,108,82,120,76,110,86,118];
- for(let i=0,x=245;x<worldW-360;x+=225,i++){
+ for(let i=0,x=210;x<worldW-300;x+=155,i++){
    const h=heights[i%heights.length]+(level>1?(i%2)*8:0);
-   platforms.push({x,y:ground()-h,w:168,h:20});
+   platforms.push({x,y:ground()-h,w:150+(i%3)*12,h:20});
  }
  // Coleccionables abundantes y visibles desde el arranque.
  // Cacas en suelo y plataformas: hay que saltar para conseguirlas.
@@ -51,7 +51,12 @@ function resetLevel(){
  // Rocas y pinchos que se esquivan saltando.
  for(let x=430;x<worldW-260;x+=470+Math.random()*130)obstacles.push({x,y:ground()-25,w:Math.random()<.55?42:58,h:25,type:Math.random()<.55?'rock':'spikes'});
  const enemyStep=level===1?560:430;
- for(let x=760;x<worldW-220;x+=enemyStep)sofis.push({x,y:ground()-68,alive:true,dir:Math.random()<.5?-1:1});
+ // Sofis patrullan las plataformas elevadas y obligan a enfrentarlas en altura.
+ const elevated=platforms.filter((p,i)=>i%2===0);
+ for(const p of elevated){
+   sofis.push({x:p.x+p.w*.5,y:p.y-68,alive:true,dir:Math.random()<.5?-1:1,minX:p.x+8,maxX:p.x+p.w-48,platform:true});
+ }
+ for(let x=760;x<worldW-220;x+=enemyStep)sofis.push({x,y:ground()-68,alive:true,dir:Math.random()<.5?-1:1,minX:x-65,maxX:x+65,platform:false});
 }
 resetLevel();player.y=ground()-64;
 function say(t){const el=document.getElementById('message');el.textContent=t;el.classList.toggle('super',t.includes('SÚPER PAPOI'));el.style.display='block';el.style.animation='none';void el.offsetWidth;el.style.animation='papoiPop .58s cubic-bezier(.15,1.6,.35,1) both';toast=100}
@@ -380,7 +385,7 @@ function update(){
  poops.forEach(p=>{if(!p.got&&Math.abs((player.x+19)-p.x)<30&&Math.abs((player.y+32)-p.y)<44){p.got=true;score++;if(score%10===0)say(score>=30?'¡SÚPER PAPOI!':'¡PAPOI!')}});
  drinks.forEach(d=>{if(!d.got&&Math.abs(player.x-d.x)<35&&Math.abs(player.y-d.y)<50){d.got=true;power=480;say('¡PODER MONSTER!')}});
  if(power>0)power--;
- sofis.forEach(s=>{if(!s.alive)return;s.x+=s.dir*(level===1?1.05:1.25);if(Math.abs(player.x-s.x)<37&&Math.abs(player.y-s.y)<55&&invulnerable<=0){if(player.vy>1&&player.y+player.h-12<s.y+30){s.alive=false;player.vy=-10;say('¡SOFI SUPERADA!')}else{loseLife();}}});
+ sofis.forEach(s=>{if(!s.alive)return;s.x+=s.dir*(level===1?1.05:1.25);if(s.platform&&(s.x<s.minX||s.x>s.maxX)){s.dir*=-1;s.x=Math.max(s.minX,Math.min(s.maxX,s.x));}if(Math.abs(player.x-s.x)<37&&Math.abs(player.y-s.y)<55&&invulnerable<=0){if(player.vy>1&&player.y+player.h-12<s.y+30){s.alive=false;player.vy=-10;say('¡SOFI SUPERADA!')}else{loseLife();}}});
  if(player.x>bedX-25){win=true;say('¡NIVEL '+level+' COMPLETADO! 🛏️');setTimeout(()=>{if(win){level++;win=false;score=0;resetLevel();say('NIVEL '+level)}},1600)}
  camera=Math.max(0,Math.min(worldW-W,player.x-W*.36));
  document.getElementById('score').textContent='💩 '+score;
