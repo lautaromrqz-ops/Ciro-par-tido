@@ -273,40 +273,27 @@ function drawObstacle(o){
  ctx.restore();
 }
 function drawPoop(x,y){
- ctx.save();ctx.translate(x,y);
- // Silueta compacta de emoji: base ancha, tres pliegues suaves y punta curvada.
- const g=ctx.createLinearGradient(-10,-19,12,12);
- g.addColorStop(0,'#c98a50');g.addColorStop(.3,'#a76635');g.addColorStop(.68,'#75401f');g.addColorStop(1,'#482519');
- ctx.fillStyle=g;ctx.strokeStyle='#4b291b';ctx.lineWidth=1.7;ctx.lineJoin='round';
- ctx.beginPath();
- ctx.moveTo(-13,10);
- ctx.bezierCurveTo(-18,8,-18,1,-13,-3);
- ctx.bezierCurveTo(-16,-10,-10,-14,-4,-11);
- ctx.bezierCurveTo(-5,-18,1,-22,7,-18);
- ctx.bezierCurveTo(13,-15,12,-9,9,-5);
- ctx.bezierCurveTo(16,-4,18,3,13,8);
- ctx.bezierCurveTo(9,12,-7,12,-13,10);
- ctx.closePath();ctx.fill();ctx.stroke();
- // Curvas de volumen, sin bultos geométricos.
- ctx.strokeStyle='#d69a61';ctx.lineWidth=2.2;ctx.globalAlpha=.65;
- ctx.beginPath();ctx.moveTo(-10,-4);ctx.quadraticCurveTo(-5,-10,2,-7);ctx.moveTo(-3,-13);ctx.quadraticCurveTo(4,-19,9,-12);ctx.stroke();
- ctx.globalAlpha=1;
- // Cara sencilla y expresiva.
- ctx.fillStyle='#fff4df';ctx.beginPath();ctx.ellipse(-4,1,2.2,3,0,0,Math.PI*2);ctx.ellipse(5,1,2.2,3,0,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='#342018';ctx.beginPath();ctx.arc(-3.5,1.5,1,0,Math.PI*2);ctx.arc(5.5,1.5,1,0,Math.PI*2);ctx.fill();
- ctx.strokeStyle='#3b2118';ctx.lineWidth=1.35;ctx.lineCap='round';ctx.beginPath();ctx.arc(.5,4,3,.18,Math.PI-.18);ctx.stroke();
- ctx.restore();
+ ctx.save();ctx.translate(x,y);ctx.shadowColor='rgba(25,12,5,.42)';ctx.shadowBlur=5;ctx.shadowOffsetY=3;
+ const g=ctx.createLinearGradient(-13,-20,13,13);g.addColorStop(0,'#d39a62');g.addColorStop(.2,'#a96838');g.addColorStop(.52,'#75401f');g.addColorStop(.8,'#512b19');g.addColorStop(1,'#321a12');
+ ctx.fillStyle=g;ctx.strokeStyle='#3a2015';ctx.lineWidth=1.5;ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(-13,10);
+ ctx.bezierCurveTo(-18,8,-18,2,-14,-2);ctx.bezierCurveTo(-17,-8,-12,-13,-6,-11);ctx.bezierCurveTo(-5,-18,1,-22,6,-18);ctx.bezierCurveTo(12,-15,12,-9,9,-5);ctx.bezierCurveTo(16,-3,17,3,13,8);ctx.bezierCurveTo(8,12,-7,13,-13,10);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.shadowColor='transparent';ctx.globalAlpha=.72;ctx.strokeStyle='#e1ad76';ctx.lineCap='round';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-10,-5);ctx.quadraticCurveTo(-7,-11,-2,-9);ctx.moveTo(-2,-14);ctx.quadraticCurveTo(3,-19,7,-14);ctx.stroke();
+ ctx.globalAlpha=.34;ctx.strokeStyle='#2c160f';ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(-12,4);ctx.quadraticCurveTo(-4,9,5,7);ctx.moveTo(-3,-3);ctx.quadraticCurveTo(3,0,10,-2);ctx.stroke();ctx.globalAlpha=1;
+ ctx.fillStyle='#fff0d9';ctx.beginPath();ctx.ellipse(-4,1,1.8,2.5,-.1,0,Math.PI*2);ctx.ellipse(5,1,1.8,2.5,.1,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#28170f';ctx.beginPath();ctx.arc(-3.7,1.5,.85,0,Math.PI*2);ctx.arc(5.3,1.5,.85,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle='#3b2118';ctx.lineWidth=1.1;ctx.beginPath();ctx.arc(.5,4,2.7,.18,Math.PI-.18);ctx.stroke();ctx.restore();
 }
 function drawDrink(x,y){
- ctx.save();ctx.translate(x,y);
- ctx.shadowColor='#1b152b66';ctx.shadowBlur=7;ctx.shadowOffsetY=3;
- outlineRound(1,2,23,31,5,'#202238','#111426',1.5);
- ctx.shadowColor='transparent';
- const g=ctx.createLinearGradient(3,5,21,28);g.addColorStop(0,'#a5ff62');g.addColorStop(.5,'#37c94e');g.addColorStop(1,'#087d48');
- outlineRound(4,7,17,21,3,g,'#c4ff8a',1);
- ctx.fillStyle='#f7fff1';ctx.font='italic 900 12px system-ui';ctx.fillText('M',7,23);
- ctx.fillStyle='#d7d7e4';ctx.fillRect(7,0,11,3);
- ctx.restore();
+ ctx.save();ctx.translate(x,y);ctx.shadowColor='rgba(8,15,12,.48)';ctx.shadowBlur=7;ctx.shadowOffsetY=3;
+ const body=ctx.createLinearGradient(0,0,25,0);body.addColorStop(0,'#07140e');body.addColorStop(.16,'#174d2a');body.addColorStop(.36,'#35a943');body.addColorStop(.52,'#0b2719');body.addColorStop(.73,'#167c32');body.addColorStop(.9,'#092016');body.addColorStop(1,'#030b08');
+ ctx.fillStyle=body;ctx.strokeStyle='#101b17';ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(4,3);ctx.quadraticCurveTo(2,4,2.5,8);ctx.lineTo(3,27);ctx.quadraticCurveTo(3,31,7,32);ctx.lineTo(19,32);ctx.quadraticCurveTo(23,31,23,27);ctx.lineTo(23.5,8);ctx.quadraticCurveTo(24,4,21,3);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.shadowColor='transparent';const shine=ctx.createLinearGradient(4,0,10,0);shine.addColorStop(0,'#ffffff00');shine.addColorStop(.5,'#eaffedaa');shine.addColorStop(1,'#ffffff00');ctx.fillStyle=shine;ctx.fillRect(4,5,5,24);
+ ctx.strokeStyle='#b8c8bd';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(5,3.5);ctx.quadraticCurveTo(12,1.5,21,3.5);ctx.stroke();
+ ctx.fillStyle='#9da9a3';ctx.beginPath();ctx.ellipse(12.5,3.4,8.2,2.1,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#303b36';ctx.beginPath();ctx.ellipse(12.5,3.2,5.8,1.25,0,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle='#d5ded8';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(6,31);ctx.quadraticCurveTo(12,33,20,31);ctx.stroke();
+ ctx.save();ctx.shadowColor='#9dff5c';ctx.shadowBlur=3;ctx.fillStyle='#baff62';ctx.beginPath();ctx.moveTo(7,10);ctx.lineTo(12,14);ctx.lineTo(16,8);ctx.lineTo(14,19);ctx.lineTo(10,23);ctx.lineTo(12,16);ctx.lineTo(7,19);ctx.closePath();ctx.fill();ctx.restore();
+ ctx.fillStyle='#eaffd8';ctx.font='900 italic 5px Arial';ctx.textAlign='center';ctx.fillText('MONSTER',13,27);ctx.fillStyle='#d5e2d8';ctx.font='bold 3px Arial';ctx.fillText('ENERGY',13,29.8);
+ ctx.globalAlpha=.65;ctx.strokeStyle='#f0fff1';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(5,8);ctx.lineTo(5.5,23);ctx.moveTo(21,9);ctx.lineTo(21,25);ctx.stroke();ctx.restore();
 }
 function draw(){
  ctx.clearRect(0,0,W,H);
