@@ -163,7 +163,7 @@ let worldW=2600,poops=[],drinks=[],burgers=[],sofis=[],platforms=[],obstacles=[]
 function resetLevel(){
  // 30 niveles: la distancia crece de a poco para que nunca se vuelva interminable.
  const difficulty=(Math.min(30,Math.max(1,level))-1)/29;
- worldW=3900+(level-1)*55;bedX=worldW-145;
+ worldW=3900+(level-1)*55;bedX=worldW-(level>=30?255:145);
  player.x=100;player.y=ground()-player.h;player.vx=0;player.vy=0;player.onGround=false;camera=0;invulnerable=100;
  poops=[];drinks=[];burgers=[];sofis=[];platforms=[];obstacles=[];heartPickups=[];
  // Los saltos aumentan gradualmente, pero la altura y los huecos se mantienen dentro del alcance.
@@ -680,10 +680,42 @@ function draw(){
  // El corazón queda visible hasta que Ciro lo pueda usar para recuperar una vida.
  heartPickups.forEach(h=>{if(!h.got&&lives<maxLives)drawExtraLife(h.x,h.y)});
  sofis.forEach(s=>{if(s.alive)drawSofi(s.x,s.y)});
- // cama final con cabecera, almohada, manta y cartel
- let by=ground()-58;ctx.fillStyle='#493047';ctx.fillRect(bedX+7,by+37,10,22);ctx.fillRect(bedX+94,by+37,10,22);
- rounded(bedX-4,by-8,122,58,12,'#f3e7d9');rounded(bedX+3,by+8,110,39,8,'#c94e70');rounded(bedX+10,by-3,42,25,8,'#fffaf0');ctx.fillStyle='#e5b8bf';ctx.fillRect(bedX+58,by+12,46,4);
- rounded(bedX+21,by-43,78,24,8,'#fff3d8');ctx.fillStyle='#59304b';ctx.font='900 14px system-ui';ctx.textAlign='center';ctx.fillText('¡A DORMIR!',bedX+60,by-27);ctx.textAlign='left';
+ if(level>=30){
+  // Gran premio: montaña de hamburguesas y Monster con una PC gamer en la cima.
+  const gx=bedX-38, gy=ground();
+  ctx.save();
+  // Sombra y base de la montaña
+  ctx.fillStyle='rgba(22,15,30,.28)';ctx.beginPath();ctx.ellipse(gx+133,gy-5,150,13,0,0,Math.PI*2);ctx.fill();
+  // Hamburguesas apiladas en tres alturas
+  const burgerAt=(x,y,sc=1)=>{ctx.save();ctx.translate(x,y);ctx.scale(sc,sc);ctx.shadowColor='rgba(25,12,5,.38)';ctx.shadowBlur=7;ctx.shadowOffsetY=3;
+   let g=ctx.createLinearGradient(0,-18,0,13);g.addColorStop(0,'#ffe7a0');g.addColorStop(.6,'#d88b37');g.addColorStop(1,'#9c4d20');
+   ctx.fillStyle=g;ctx.strokeStyle='#71391d';ctx.lineWidth=1.7;ctx.beginPath();ctx.moveTo(-22,-2);ctx.quadraticCurveTo(-20,-20,0,-20);ctx.quadraticCurveTo(20,-20,22,-2);ctx.quadraticCurveTo(0,4,-22,-2);ctx.fill();ctx.stroke();ctx.shadowBlur=0;
+   ctx.fillStyle='#4e9d3c';ctx.beginPath();ctx.moveTo(-21,-1);ctx.quadraticCurveTo(-11,-8,-3,-2);ctx.quadraticCurveTo(8,-9,17,-1);ctx.lineTo(21,2);ctx.lineTo(-20,3);ctx.fill();
+   ctx.fillStyle='#ffd44e';ctx.fillRect(-19,3,38,4);ctx.fillStyle='#63301d';ctx.beginPath();ctx.roundRect(-19,7,38,7,3);ctx.fill();
+   ctx.fillStyle='#e8a14b';ctx.beginPath();ctx.moveTo(-20,13);ctx.quadraticCurveTo(0,18,20,13);ctx.lineTo(18,17);ctx.quadraticCurveTo(0,22,-18,17);ctx.fill();ctx.restore();};
+  burgerAt(gx+40,gy-24,1.08);burgerAt(gx+91,gy-25,1.12);burgerAt(gx+145,gy-24,1.1);burgerAt(gx+198,gy-25,1.08);
+  burgerAt(gx+65,gy-61,1.08);burgerAt(gx+119,gy-65,1.15);burgerAt(gx+174,gy-61,1.08);
+  burgerAt(gx+93,gy-100,1.02);burgerAt(gx+151,gy-101,1.04);
+  // Latas verdes intercaladas entre las hamburguesas
+  const miniCan=(x,y,sc=1)=>{ctx.save();ctx.translate(x,y);ctx.scale(sc,sc);ctx.shadowColor='#071b0b';ctx.shadowBlur=7;ctx.fillStyle='#101c18';ctx.strokeStyle='#a9c5a8';ctx.lineWidth=1.2;ctx.beginPath();ctx.roundRect(-9,-21,18,42,4);ctx.fill();ctx.stroke();ctx.shadowBlur=0;ctx.fillStyle='#a7ff42';ctx.fillRect(-7,-14,14,3);ctx.fillStyle='#b4ff50';ctx.beginPath();ctx.moveTo(-5,-5);ctx.lineTo(1,0);ctx.lineTo(5,-10);ctx.lineTo(3,5);ctx.lineTo(-2,11);ctx.lineTo(0,2);ctx.closePath();ctx.fill();ctx.fillStyle='#f0ffe7';ctx.font='bold 4px Arial';ctx.textAlign='center';ctx.fillText('MONSTER',0,16);ctx.restore();};
+  miniCan(gx+18,gy-59,1.08);miniCan(gx+222,gy-60,1.08);miniCan(gx+43,gy-104,.95);miniCan(gx+198,gy-103,.95);
+  // PC gamer sobre la cima: monitor RGB, gabinete con vidrio y ventiladores.
+  ctx.save();ctx.shadowColor='rgba(0,0,0,.45)';ctx.shadowBlur=9;
+  rounded(gx+92,gy-183,91,65,7,'#171d2d');rounded(gx+97,gy-178,81,53,4,'#07111f');
+  const screen=ctx.createLinearGradient(gx+97,gy-178,gx+178,gy-125);screen.addColorStop(0,'#153b69');screen.addColorStop(.5,'#4c247c');screen.addColorStop(1,'#0b766e');ctx.fillStyle=screen;rounded(gx+100,gy-175,75,47,3,screen);
+  ctx.strokeStyle='#53f4ff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(gx+103,gy-132);ctx.lineTo(gx+119,gy-155);ctx.lineTo(gx+137,gy-139);ctx.lineTo(gx+154,gy-164);ctx.lineTo(gx+171,gy-143);ctx.stroke();
+  ctx.fillStyle='#a8f8ff';ctx.fillRect(gx+133,gy-118,10,9);rounded(gx+119,gy-110,39,4,2,'#aebdce');
+  rounded(gx+183,gy-174,42,70,5,'#202838');rounded(gx+187,gy-169,34,60,3,'#0b101c');
+  for(let k=0;k<3;k++){ctx.strokeStyle=['#31e7ff','#e64bff','#78ff73'][k];ctx.lineWidth=2;ctx.beginPath();ctx.arc(gx+204,gy-158+k*19,7,0,Math.PI*2);ctx.stroke();ctx.fillStyle=['#31e7ff','#e64bff','#78ff73'][k]+'55';ctx.fill();}
+  ctx.fillStyle='#eafaff';ctx.font='900 10px system-ui';ctx.textAlign='center';ctx.fillText('GAMER',gx+157,gy-190);ctx.restore();
+  ctx.textAlign='center';ctx.fillStyle='#fff4a6';ctx.font='900 15px system-ui';ctx.shadowColor='#ff9d24';ctx.shadowBlur=12;ctx.fillText('¡PREMIO FINAL!',gx+132,gy-207);ctx.shadowBlur=0;ctx.textAlign='left';
+  ctx.restore();
+ }else{
+  // En los niveles anteriores se mantiene la cama como meta.
+  let by=ground()-58;ctx.fillStyle='#493047';ctx.fillRect(bedX+7,by+37,10,22);ctx.fillRect(bedX+94,by+37,10,22);
+  rounded(bedX-4,by-8,122,58,12,'#f3e7d9');rounded(bedX+3,by+8,110,39,8,'#c94e70');rounded(bedX+10,by-3,42,25,8,'#fffaf0');ctx.fillStyle='#e5b8bf';ctx.fillRect(bedX+58,by+12,46,4);
+  rounded(bedX+21,by-43,78,24,8,'#fff3d8');ctx.fillStyle='#59304b';ctx.font='900 14px system-ui';ctx.textAlign='center';ctx.fillText('¡A DORMIR!',bedX+60,by-27);ctx.textAlign='left';
+ }
  if(invulnerable<=0||Math.floor(invulnerable/7)%2===0)drawCiro(player.x,player.y);
  ctx.restore();
  // Efectos de poder, destellos y estela
