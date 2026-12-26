@@ -1,0 +1,36 @@
+CIRO — PROMPT MAESTRO PARA SPRITESHEET 2D HD
+
+Usar la imagen de referencia original adjunta como referencia visual obligatoria. No reinterpretar el diseño ni inventar otro personaje.
+
+PERSONAJE:
+- Niño de 12 años, humanoide, anatomía estilizada pero proporcionada.
+- Cabeza de tamaño natural respecto del cuerpo; nada de cabeza gigante, cuerpo redondo ni proporciones chibi.
+- Pelo negro abundante, muy enrulado, con rizos pequeños e individuales.
+- Piel morena clara.
+- Rostro infantil expresivo, cejas definidas y ojos detallados.
+- Musculosa gris larga hasta las rodillas.
+- Brazo izquierdo quebrado con yeso blanco anatómico, codo doblado de forma natural. Sin vendas colgantes.
+- Piernas y brazos definidos, pies descalzos.
+- Mantener el mismo rostro, peinado, ropa, colores, proporciones y yeso en todos los cuadros.
+
+ESTÉTICA:
+Pixel art HD / pixel art moderno de videojuego arcade comercial, con silueta humana angular y definida, clusters de píxeles limpios, contornos oscuros controlados, sombreado por planos, luces y texturas detalladas. No suavizar hasta parecer vector ni usar formas geométricas básicas. La referencia determina el acabado.
+
+SPRITESHEET:
+- PNG RGBA con transparencia real.
+- Cuadrícula exacta de 4 columnas x 5 filas.
+- Cada celda del mismo tamaño, personaje completo y centrado, sin cortar pelo, manos ni pies.
+- Fila 1: quieto, 4 cuadros sutiles.
+- Fila 2: caminar, 4 cuadros de ciclo completo.
+- Fila 3: correr, 4 cuadros de ciclo completo.
+- Fila 4: salto, 4 cuadros (despegue, subida, ápice, bajada).
+- Fila 5: caída y aterrizaje, 4 cuadros.
+- Separación uniforme, sin texto, sin números, sin fondos ni sombras externas.
+- Cámara lateral 2D, vista de perfil coherente con un juego de plataformas.
+- Todos los cuadros deben ser el mismo Ciro; no cambiar diseño entre poses.
+
+NEGATIVOS OBLIGATORIOS:
+No personaje redondo, no chibi, no cabezón, no estilo infantil simplificado, no PS1, no 3D, no anatomía amorfa, no cabeza flotante, no cuello largo, no ropa distinta, no zapatillas, no cambiar el yeso, no fondos, no escenarios, no texto, no personajes adicionales.
+
+SALIDA:
+Una sola spritesheet PNG transparente, 4x5, lista para recortar en Godot 4.
