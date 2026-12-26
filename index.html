@@ -764,7 +764,7 @@ function update(){
  obstacles.forEach(o=>{const hit=player.x+player.w>o.x+5&&player.x<o.x+o.w-5&&player.y+player.h>o.y+5&&player.y<o.y+o.h;if(hit&&o.type!=='rock'&&invulnerable<=0)loseLife();});
  poops.forEach(p=>{if(!p.got&&Math.abs((player.x+player.w/2)-p.x)<30&&Math.abs((player.y+player.h/2)-p.y)<44){p.got=true;score++;poopCoins++;saveShop();updateCoinHud();playSfx('poop');if(score%10===0){playSfx('papoi');const shout=score>=30?'¡Súper papoi!':'¡Papoi!';say(shout);ciroSpeak(shout)}}});
  drinks.forEach(d=>{if(!d.got&&Math.abs((player.x+player.w/2)-d.x)<35&&Math.abs((player.y+player.h/2)-d.y)<50){d.got=true;power=720;playSfx('drink');say('⚡ MONSTER: ¡MÁS VELOCIDAD!')}});
- burgers.forEach(b=>{if(!b.got&&Math.abs((player.x+player.w/2)-b.x)<35&&Math.abs((player.y+player.h/2)-b.y)<50){b.got=true;burgerCoins++;saveShop();updateCoinHud();playSfx('poop');say('¡HAMBURGUESA! +1 MONEDA 🍔')}});
+ burgers.forEach(b=>{if(!b.got&&Math.abs((player.x+player.w/2)-b.x)<35&&Math.abs((player.y+player.h/2)-b.y)<50){b.got=true;burgerCoins++;saveShop();updateCoinHud();playSfx('poop');say('¡SÚPER PAPOI! 🍔')}});
  heartPickups.forEach(h=>{if(!h.got&&lives<maxLives&&Math.abs((player.x+player.w/2)-h.x)<34&&Math.abs((player.y+player.h/2)-h.y)<48){h.got=true;lives=Math.min(maxLives,lives+1);updateLivesHud();playSfx('heart');say('¡VIDA EXTRA! ❤️')}});
  if(power>0)power--;
  sofis.forEach(s=>{if(!s.alive)return;s.x+=s.dir*(s.speed||1.05);if(s.platform&&(s.x<s.minX||s.x>s.maxX)){s.dir*=-1;s.x=Math.max(s.minX,Math.min(s.maxX,s.x));}if(Math.abs(player.x-s.x)<37&&Math.abs(player.y-s.y)<55&&invulnerable<=0){if(player.vy>1&&player.y+player.h-12<s.y+30){s.alive=false;player.vy=-10;playSfx('stomp');say('¡SOFI SUPERADA!')}else{loseLife();}}});
