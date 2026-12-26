@@ -35,6 +35,19 @@ func _build_level() -> void:
 	for i in range(38):
 		poop_positions.append(Vector2(330 + i * 128.0, 560 if i % 3 else 440))
 	burger_positions = [Vector2(1100, 375), Vector2(2480, 425), Vector2(3920, 335)]
+	_add_solid(Rect2(0, GROUND_Y, LEVEL_LENGTH, 110))
+	for platform in platforms:
+		_add_solid(platform)
+
+func _add_solid(area: Rect2) -> void:
+	var body := StaticBody2D.new()
+	body.position = area.position + area.size / 2.0
+	var collision := CollisionShape2D.new()
+	var shape := RectangleShape2D.new()
+	shape.size = area.size
+	collision.shape = shape
+	body.add_child(collision)
+	add_child(body)
 
 func _build_player() -> void:
 	player = CharacterBody2D.new()
