@@ -153,10 +153,10 @@ const sofiSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="448
 </defs>
 <ellipse cx="160" cy="433" rx="80" ry="8" fill="#0b1520" opacity=".24" filter="url(#sBlur)"/>
 <!-- pelo longo em camadas, atrás del cuerpo: mechones amplios y naturales -->
-<path d="M103 94Q82 49 108 20Q132 -4 164 10Q199 -2 220 30Q241 63 218 111L235 267Q228 291 207 300L191 180L181 292Q163 304 145 292L137 177L119 294Q95 286 84 264L96 156Z" fill="url(#sHair)" stroke="#4a3028" stroke-width="5" stroke-linejoin="round"/>
-<path d="M100 95Q91 48 119 22Q140 5 160 20Q185 8 204 31Q222 55 208 105L218 254Q210 276 197 282L181 154L173 277Q158 285 148 272L139 146L119 279Q104 271 99 250L111 145Z" fill="#9a6749" opacity=".48"/>
+ <path d="M103 94Q82 49 108 20Q132 -4 164 10Q199 -2 220 30Q241 63 218 111L224 194Q219 218 202 222L190 174L181 218Q163 226 145 218L137 174L119 220Q99 215 91 194L96 156Z" fill="url(#sHair)" stroke="#4a3028" stroke-width="5" stroke-linejoin="round"/>
+ <path d="M100 95Q91 48 119 22Q140 5 160 20Q185 8 204 31Q222 55 208 105L211 190Q205 207 194 210L181 154L173 210Q158 217 148 207L139 146L119 211Q105 205 101 190L111 145Z" fill="#9a6749" opacity=".48"/>
 <g fill="none" stroke-linecap="round">
- <path d="M105 55Q91 101 108 145Q119 183 105 231Q101 253 113 270M126 28Q111 77 128 116Q139 153 126 193Q120 228 129 272M151 18Q137 61 151 99Q165 137 151 178Q145 222 153 282M180 19Q198 66 181 108Q169 148 187 190Q199 231 187 278M205 44Q225 87 204 128Q193 165 213 209Q225 241 207 275" stroke="#d2a17c" stroke-width="5" opacity=".55"/>
+  <path d="M105 55Q91 101 108 145Q119 183 105 195M126 28Q111 77 128 116Q139 153 126 193M151 18Q137 61 151 99Q165 137 151 178Q145 199 153 215M180 19Q198 66 181 108Q169 148 187 190Q199 202 187 211M205 44Q225 87 204 128Q193 165 213 195" stroke="#d2a17c" stroke-width="5" opacity=".55"/>
  <path d="M115 76Q104 112 119 146M139 49Q127 88 143 121M190 55Q204 91 188 128M211 112Q198 149 215 181" stroke="#e0b38b" stroke-width="2.5" opacity=".6"/>
 </g>
 <!-- piernas y zapatos -->
@@ -191,11 +191,11 @@ const sofiSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="448
  <path d="M112 44Q125 30 135 39M158 31Q171 23 180 35M194 51Q203 48 207 57" stroke="#f0c49a" stroke-width="2" opacity=".72"/>
 </g>
 <!-- mechones laterales ondulados, caen detrás de las mejillas -->
-<path d="M103 108Q87 116 91 139Q94 154 106 158Q91 168 96 190Q100 205 112 208L107 252Q113 271 126 277L130 246Q117 228 125 211Q130 194 116 180Q109 171 119 159Q129 143 114 128Z" fill="url(#sHair)" stroke="#4a3028" stroke-width="4.5" stroke-linejoin="round"/>
-<path d="M217 108Q233 116 229 139Q226 154 214 158Q229 168 224 190Q220 205 208 208L213 252Q207 271 194 277L190 246Q203 228 195 211Q190 194 204 180Q211 171 201 159Q191 143 206 128Z" fill="url(#sHair)" stroke="#4a3028" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M103 108Q87 116 91 139Q94 154 106 158Q91 168 96 190Q100 205 112 208L108 216Q115 224 126 218L130 205Q117 190 125 177Q130 160 116 146Q109 137 119 125Q129 109 114 108Z" fill="url(#sHair)" stroke="#4a3028" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M217 108Q233 116 229 139Q226 154 214 158Q229 168 224 190Q220 205 208 208L212 216Q205 224 194 218L190 205Q203 190 195 177Q190 160 204 146Q211 137 201 125Q191 109 206 108Z" fill="url(#sHair)" stroke="#4a3028" stroke-width="4.5" stroke-linejoin="round"/>
 <g fill="none" stroke-linecap="round" stroke="#d4a17a" stroke-width="3.2" opacity=".75">
  <path d="M102 126Q91 139 106 150Q118 160 105 174Q97 186 112 198M218 126Q229 139 214 150Q202 160 215 174Q223 186 208 198"/>
- <path d="M108 207Q99 225 116 240M212 207Q221 225 204 240"/>
+  <path d="M108 194Q104 207 116 216M212 194Q216 207 204 216"/>
 </g>
 <!-- ojos, cejas, nariz y boca suaves -->
 <path d="M122 91Q136 83 150 91M170 91Q184 83 198 91" fill="none" stroke="#694638" stroke-width="5" stroke-linecap="round"/>
@@ -241,14 +241,14 @@ function drawCiro(x,y){
  const sx=airborne?(player.vy<0?1.035:0.985):(1+Math.abs(stride)*.012);
  const sy=airborne?(player.vy<0?.985:1.035):(1-Math.abs(stride)*.012);
  if(ciroSprite.complete&&ciroSprite.naturalWidth){
-   ctx.save();ctx.imageSmoothingEnabled=true;ctx.translate(x+player.w/2,y+player.h+bob);ctx.rotate(lean);ctx.scale((player.face===-1?-1:1)*.37*sx,.37*sy);
+   ctx.save();ctx.imageSmoothingEnabled=true;ctx.translate(x+player.w/2,y+player.h+bob);ctx.rotate(lean);ctx.scale((player.face===-1?-1:1)*.3145*sx,.3145*sy);
    // El borde inferior del dibujo coincide con los pies y la línea del suelo.
    ctx.drawImage(ciroSprite,-160,-448,320,448);ctx.restore();
  } else drawCiroFallback(x,y+bob);
 }
 function drawSofi(x,y){
  const t=performance.now()/1000, bob=Math.sin(t*4+x*.018)*2.2, sway=Math.sin(t*3+x*.01)*.035;
- if(sofiSprite.complete&&sofiSprite.naturalWidth){ctx.save();ctx.imageSmoothingEnabled=true;ctx.translate(x+22,y+player.h+bob);ctx.rotate(sway);ctx.scale(0.37,0.37);ctx.drawImage(sofiSprite,-160,-448,320,448);ctx.restore();}
+ if(sofiSprite.complete&&sofiSprite.naturalWidth){ctx.save();ctx.imageSmoothingEnabled=true;ctx.translate(x+22,y+player.h+bob);ctx.rotate(sway);ctx.scale(0.3145,0.3145);ctx.drawImage(sofiSprite,-160,-448,320,448);ctx.restore();}
  else {
   ctx.save();ctx.translate(x+27,y+67+bob);ctx.scale(.68,.68);
   ctx.fillStyle='#171a2b55';ctx.beginPath();ctx.ellipse(0,2,21,5,0,0,Math.PI*2);ctx.fill();
