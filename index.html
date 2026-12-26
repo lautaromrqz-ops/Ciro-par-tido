@@ -398,11 +398,28 @@ const sofiSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="448
 <radialGradient id="sPearl"><stop stop-color="#fff"/><stop offset=".7" stop-color="#f5e6d8"/><stop offset="1" stop-color="#bfa9a0"/></radialGradient>
 </defs>
 <ellipse cx="160" cy="433" rx="78" ry="8" fill="#0b1520" opacity=".23" filter="url(#sBlur)"/>
-<!-- Cabello castaño ondulado, a la altura de los hombros -->
-<path d="M103 105Q80 69 96 37Q110 5 143 15Q160 5 177 15Q211 5 226 39Q241 74 217 108L221 184Q220 209 203 218L190 177L178 219Q160 227 143 218L130 177L116 218Q97 211 91 187Z" fill="url(#sHair)" stroke="#42291f" stroke-width="5"/>
-<path d="M105 83Q88 108 105 130Q120 147 103 166Q91 184 109 205L119 215Q133 216 136 200Q119 183 132 165Q144 145 126 126Q114 109 128 90Z" fill="url(#sHair)" stroke="#4a2d20" stroke-width="4"/>
-<path d="M215 83Q232 108 215 130Q200 147 217 166Q229 184 211 205L201 215Q187 216 184 200Q201 183 188 165Q176 145 194 126Q206 109 192 90Z" fill="url(#sHair)" stroke="#4a2d20" stroke-width="4"/>
-<g fill="none" stroke-linecap="round"><path d="M105 115Q92 132 110 148Q126 163 110 180Q101 193 116 205M215 115Q228 132 210 148Q194 163 210 180Q219 193 204 205" stroke="#d5a47c" stroke-width="4" opacity=".8"/><path d="M115 125Q105 141 121 155M205 125Q215 141 199 155M124 178Q113 191 127 203M196 178Q207 191 193 203" stroke="#e5b994" stroke-width="2.4"/></g>
+<!-- Pelo de Sofía rediseñado desde cero: melena castaña rizada hasta debajo de los hombros -->
+<path d="M108 107Q82 81 91 48Q94 17 126 13Q143 0 160 14Q179 0 198 13Q230 18 229 52Q238 82 212 111L225 174Q238 198 215 215Q204 230 185 216Q160 232 136 216Q111 231 94 212Q77 194 94 172Z" fill="url(#sHair)" stroke="#39251d" stroke-width="5" stroke-linejoin="round"/>
+<g fill="url(#sHair)" stroke="#42291f" stroke-width="4" stroke-linejoin="round">
+ <path d="M104 75Q83 60 91 42Q98 23 114 34Q126 16 141 31Q151 45 136 59Q122 74 104 75Z"/>
+ <path d="M137 43Q126 22 145 12Q162 3 174 20Q185 37 168 51Q151 59 137 43Z"/>
+ <path d="M171 45Q173 21 194 22Q215 24 215 44Q214 66 193 68Q176 65 171 45Z"/>
+ <path d="M207 79Q228 60 231 83Q238 105 217 119Q201 126 194 108Z"/>
+ <path d="M94 119Q75 111 82 137Q86 158 105 157Q120 149 111 132Z"/>
+ <path d="M96 157Q77 154 83 180Q88 201 108 199Q124 191 113 172Z"/>
+ <path d="M207 132Q229 119 237 143Q242 165 220 174Q202 177 198 157Z"/>
+ <path d="M207 174Q228 161 231 187Q231 211 209 218Q191 219 190 198Z"/>
+ <path d="M111 190Q96 179 91 200Q89 220 111 225Q130 226 134 207Z"/>
+ <path d="M153 193Q139 181 132 201Q128 221 149 228Q169 230 174 210Z"/>
+ <path d="M184 191Q172 181 165 201Q162 220 183 226Q202 227 205 207Z"/>
+</g>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M99 42Q105 22 122 29Q137 35 127 51Q119 62 106 57M143 22Q156 9 168 24Q178 37 164 46M181 31Q195 18 207 34Q216 47 201 57" stroke="#d6a477" stroke-width="4" opacity=".9"/>
+ <path d="M88 129Q98 112 109 128Q117 141 103 151M91 174Q102 158 114 174Q120 188 105 198M212 116Q225 102 231 119Q236 135 219 146M211 160Q226 146 232 165Q235 181 218 190" stroke="#d2a078" stroke-width="4" opacity=".88"/>
+ <path d="M101 204Q111 188 124 202Q132 215 117 222M144 205Q155 189 168 204Q176 217 160 225M178 203Q189 188 200 202Q207 215 192 222" stroke="#d2a078" stroke-width="3.5" opacity=".85"/>
+ <path d="M96 89Q109 71 123 87M187 82Q201 66 215 82M86 146Q96 133 107 145M213 145Q225 132 233 148" stroke="#241914" stroke-width="3" opacity=".8"/>
+ <path d="M111 31Q122 22 131 34M151 16Q160 11 168 21M188 28Q199 22 205 35M99 185Q105 176 112 184M217 184Q224 174 226 187" stroke="#f0c69d" stroke-width="2" opacity=".72"/>
+</g>
 <path d="M116 316L114 369L108 407Q106 418 118 421L143 421Q152 417 148 405L153 367L155 320Z" fill="url(#sSkin)" stroke="#9c6b57" stroke-width="4.5"/><path d="M166 320L170 367L178 406Q179 418 192 421L218 420Q229 416 222 404L209 366L205 316Z" fill="url(#sSkin)" stroke="#9c6b57" stroke-width="4.5"/>
 <path d="M108 405Q127 399 145 407L152 418Q151 430 137 432H103Q91 428 98 416Z" fill="#f5dce8" stroke="#85536e" stroke-width="4"/><path d="M181 406Q201 399 220 407L232 418Q235 429 220 432H187Q175 429 176 418Z" fill="#f5dce8" stroke="#85536e" stroke-width="4"/>
 <!-- Vestido rosa -->
@@ -505,15 +522,18 @@ const sofiSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="448
 <path d="M99 419Q121 425 145 419M181 419Q205 425 229 419" fill="none" stroke="#fff" stroke-width="1.7" opacity=".55"/>
 <path d="M80 325Q160 354 240 325" fill="none" stroke="#ffe8f1" stroke-width="3" opacity=".9"/>
 <path d="M87 331Q160 359 233 331" fill="none" stroke="#a94778" stroke-width="1.8" opacity=".65"/>
-<!-- Peinado de realeza: recogido alto con rizos definidos y volumen natural -->
-<g stroke="#42291f" stroke-width="4" stroke-linejoin="round">
- <path d="M111 53Q91 34 103 15Q111 -2 132 5Q143 -9 160 1Q177 -9 188 5Q209 -2 217 15Q229 34 209 54Q197 43 187 44Q176 28 160 34Q144 28 133 44Q122 43 111 53Z" fill="url(#sHair)"/>
- <path d="M105 63Q86 51 91 36Q96 22 109 28Q120 15 131 29Q139 40 126 52Q116 60 105 63Z" fill="url(#sHair)"/>
- <path d="M215 63Q234 51 229 36Q224 22 211 28Q200 15 189 29Q181 40 194 52Q204 60 215 63Z" fill="url(#sHair)"/>
+<!-- Marco frontal de rizos naturales: raya suave al medio, frente y rostro despejados -->
+<path d="M103 101Q91 70 101 43Q111 15 140 18Q151 13 160 27Q169 13 181 18Q211 15 220 43Q230 72 217 103L204 119Q199 91 183 77Q171 66 160 62Q149 66 137 77Q121 91 116 119Z" fill="url(#sHair)" stroke="#39251d" stroke-width="5" stroke-linejoin="round"/>
+<g fill="url(#sHair)" stroke="#42291f" stroke-width="3.5" stroke-linejoin="round">
+ <path d="M101 61Q91 43 105 31Q119 20 130 35Q139 49 125 61Q111 72 101 61Z"/>
+ <path d="M132 37Q130 18 147 13Q164 10 169 27Q173 44 157 51Q140 53 132 37Z"/>
+ <path d="M169 37Q176 17 193 23Q210 29 204 47Q198 64 181 57Q167 52 169 37Z"/>
+ <path d="M199 62Q207 43 221 53Q234 66 220 81Q207 91 197 77Z"/>
 </g>
 <g fill="none" stroke-linecap="round">
- <path d="M111 18Q124 4 137 18Q146 29 132 38M145 8Q158 -1 170 11Q180 22 168 32M181 16Q195 4 207 20" stroke="#e4b98f" stroke-width="3.5"/>
- <path d="M98 39Q108 26 118 39Q125 49 113 56M222 39Q212 26 202 39Q195 49 207 56" stroke="#d7a77e" stroke-width="3.2"/>
+ <path d="M105 47Q114 29 127 41Q135 51 122 60M140 27Q150 16 160 29Q167 39 155 46M176 31Q188 20 198 34Q205 45 191 53M205 60Q216 49 224 63" stroke="#e1b58b" stroke-width="3.5"/>
+ <path d="M111 69Q121 56 132 69M188 68Q199 55 210 69" stroke="#bd865f" stroke-width="3" opacity=".9"/>
+ <path d="M121 32Q130 25 136 36M149 19Q157 15 163 24M181 25Q190 20 196 31" stroke="#f1cba5" stroke-width="2" opacity=".8"/>
 </g>
 <!-- reflejos puntuales en joyería -->
 <path d="M105 148l3-5 3 5M209 148l3-5 3 5M158 181l2 3 2-3" fill="none" stroke="#fff9dc" stroke-width="1.5" stroke-linecap="round"/>
