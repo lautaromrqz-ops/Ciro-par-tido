@@ -486,22 +486,25 @@ function drawCiro(x,y){
  const sy=airborne?(player.vy<0?.985:1.035):(1-Math.abs(stride)*.012);
  if(ciroSprite.complete&&ciroSprite.naturalWidth){
    ctx.save();ctx.imageSmoothingEnabled=true;ctx.translate(x+player.w/2,y+player.h+bob);ctx.rotate(lean);ctx.scale((player.face===-1?-1:1)*.3145*sx,.3145*sy);
-   // El borde inferior del dibujo coincide con los pies y la línea del suelo.
+   // Los accesorios de espalda se dibujan primero para quedar detrás del cuerpo.
+   ctx.translate(-160,-448);
+   if(equippedAccessory==='cape'){
+    const cape=ctx.createLinearGradient(95,175,230,390);cape.addColorStop(0,'#f05a70');cape.addColorStop(.5,'#b52643');cape.addColorStop(1,'#68172d');ctx.fillStyle=cape;ctx.strokeStyle='#68172d';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(111,177);ctx.quadraticCurveTo(160,193,209,177);ctx.lineTo(231,374);ctx.quadraticCurveTo(207,359,190,391);ctx.lineTo(160,371);ctx.lineTo(129,391);ctx.quadraticCurveTo(111,360,89,374);ctx.closePath();ctx.fill();ctx.stroke();
+   }else if(equippedAccessory==='backpack'){
+    const pack=ctx.createLinearGradient(72,190,123,320);pack.addColorStop(0,'#e7b66b');pack.addColorStop(.5,'#a45b32');pack.addColorStop(1,'#60351f');ctx.fillStyle=pack;ctx.strokeStyle='#44291f';ctx.lineWidth=5;ctx.beginPath();ctx.roundRect(68,190,55,126,16);ctx.fill();ctx.stroke();ctx.fillStyle='#f0c276';ctx.beginPath();ctx.roundRect(78,222,35,48,8);ctx.fill();ctx.stroke();
+   }
+   ctx.translate(160,448);
    ctx.drawImage(ciroSprite,-160,-448,320,448);
-   // Accesorio equipado: se dibuja sobre el sprite de Ciro en sus coordenadas originales.
+   // Accesorios de cabeza y cara: coordenadas ajustadas al rostro real del sprite.
    ctx.translate(-160,-448);
    if(equippedAccessory==='cap'){
-    const g=ctx.createLinearGradient(110,52,210,112);g.addColorStop(0,'#ffdf72');g.addColorStop(1,'#a94b1f');ctx.fillStyle=g;ctx.strokeStyle='#48291e';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(105,103);ctx.quadraticCurveTo(111,47,160,45);ctx.quadraticCurveTo(208,48,215,103);ctx.quadraticCurveTo(161,119,105,103);ctx.fill();ctx.stroke();ctx.fillStyle='#eaa33e';ctx.beginPath();ctx.ellipse(164,105,72,10,-.04,0,Math.PI*2);ctx.fill();ctx.stroke();
+    const g=ctx.createLinearGradient(105,13,210,69);g.addColorStop(0,'#ffe58b');g.addColorStop(.48,'#e7a33e');g.addColorStop(1,'#9d481f');ctx.fillStyle=g;ctx.strokeStyle='#48291e';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(103,57);ctx.quadraticCurveTo(111,13,160,11);ctx.quadraticCurveTo(207,13,217,57);ctx.quadraticCurveTo(160,69,103,57);ctx.fill();ctx.stroke();ctx.fillStyle='#eaa33e';ctx.beginPath();ctx.ellipse(160,59,66,8,-.02,0,Math.PI*2);ctx.fill();ctx.stroke();
    }else if(equippedAccessory==='glasses'){
-    ctx.strokeStyle='#151b2c';ctx.lineWidth=8;ctx.fillStyle='#273e55cc';ctx.beginPath();ctx.roundRect(111,137,42,25,8);ctx.roundRect(168,137,42,25,8);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(153,147);ctx.lineTo(168,147);ctx.stroke();
+    ctx.strokeStyle='#111827';ctx.lineWidth=6;ctx.fillStyle='#263d55cc';ctx.beginPath();ctx.roundRect(120,99,34,21,7);ctx.roundRect(168,99,34,21,7);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(154,107);ctx.lineTo(168,107);ctx.stroke();
    }else if(equippedAccessory==='crown'){
-    ctx.fillStyle='#ffd84c';ctx.strokeStyle='#9b5d13';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(112,108);ctx.lineTo(119,60);ctx.lineTo(145,83);ctx.lineTo(160,42);ctx.lineTo(178,83);ctx.lineTo(205,59);ctx.lineTo(211,108);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#f45b70';ctx.beginPath();ctx.arc(160,91,7,0,Math.PI*2);ctx.fill();
-   }else if(equippedAccessory==='cape'){
-    ctx.fillStyle='#b52643';ctx.strokeStyle='#6f1832';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(104,185);ctx.quadraticCurveTo(160,166,216,185);ctx.lineTo(237,385);ctx.quadraticCurveTo(166,352,88,389);ctx.closePath();ctx.fill();ctx.stroke();
-   }else if(equippedAccessory==='backpack'){
-    const g=ctx.createLinearGradient(205,180,270,330);g.addColorStop(0,'#e7a34a');g.addColorStop(1,'#713d29');ctx.fillStyle=g;ctx.strokeStyle='#44291f';ctx.lineWidth=5;ctx.beginPath();ctx.roundRect(205,185,58,133,18);ctx.fill();ctx.stroke();ctx.fillStyle='#f0c276';ctx.fillRect(216,218,36,7);
+    ctx.fillStyle='#ffd84c';ctx.strokeStyle='#9b5d13';ctx.lineWidth=4.5;ctx.beginPath();ctx.moveTo(112,47);ctx.lineTo(118,10);ctx.lineTo(143,31);ctx.lineTo(160,2);ctx.lineTo(178,31);ctx.lineTo(202,10);ctx.lineTo(208,47);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#f45b70';ctx.beginPath();ctx.arc(160,37,5,0,Math.PI*2);ctx.fill();
    }else if(equippedAccessory==='halo'){
-    ctx.strokeStyle='#ffe66d';ctx.lineWidth=9;ctx.shadowColor='#fff0a0';ctx.shadowBlur=15;ctx.beginPath();ctx.ellipse(160,31,43,12,0,0,Math.PI*2);ctx.stroke();ctx.shadowBlur=0;
+    ctx.strokeStyle='#ffe66d';ctx.lineWidth=8;ctx.shadowColor='#fff0a0';ctx.shadowBlur=15;ctx.beginPath();ctx.ellipse(160,4,43,11,0,0,Math.PI*2);ctx.stroke();ctx.shadowBlur=0;
    }
    ctx.restore();
  } else drawCiroFallback(x,y+bob);
