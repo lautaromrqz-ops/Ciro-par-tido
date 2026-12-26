@@ -56,7 +56,7 @@ function resetLevel(){
  const enemyStep=level===1?1050:950;
  for(let x=900;x<worldW-220;x+=enemyStep)sofis.push({x,y:ground()-68,alive:true,dir:Math.random()<.5?-1:1,minX:x-75,maxX:x+75,platform:false});
 }
-resetLevel();player.y=ground()-64;
+resetLevel();player.y=ground()-player.h;
 function say(t){const el=document.getElementById('message');el.textContent=t;el.classList.toggle('super',t.includes('SÚPER PAPOI'));el.style.display='block';el.style.animation='none';void el.offsetWidth;el.style.animation='papoiPop .58s cubic-bezier(.15,1.6,.35,1) both';toast=100}
 function loseLife(){if(invulnerable>0||gameOver||win)return;lives--;invulnerable=110;player.x=Math.max(80,player.x-105);player.y=ground()-player.h;player.vy=0;player.onGround=true;power=0;document.getElementById("lives").textContent="❤️".repeat(lives)+"🖤".repeat(3-lives);if(lives<=0){gameOver=true;say("¡FIN DEL JUEGO!");}else say("¡PERDISTE UNA VIDA!");}
 function rounded(x,y,w,h,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
@@ -378,7 +378,7 @@ function draw(){
  if(invulnerable<=0||Math.floor(invulnerable/7)%2===0)drawCiro(player.x,player.y);
  ctx.restore();
  // Efectos de poder, destellos y estela
- if(power>0){for(let i=0;i<3;i++){ctx.strokeStyle=['#eaff74aa','#9dff39aa','#ffffffaa'][i];ctx.lineWidth=3-i*.5;ctx.beginPath();ctx.arc(player.x+19,player.y+31,39+i*8,0,Math.PI*2);ctx.stroke()}for(let i=0;i<8;i++){let a=i*Math.PI/4+performance.now()*.003;ctx.fillStyle='#f7ff9b';ctx.beginPath();ctx.arc(player.x+19+Math.cos(a)*54,player.y+31+Math.sin(a)*54,3,0,7);ctx.fill()}}
+ if(power>0){for(let i=0;i<3;i++){ctx.strokeStyle=['#eaff74aa','#9dff39aa','#ffffffaa'][i];ctx.lineWidth=3-i*.5;ctx.beginPath();ctx.arc(player.x+player.w/2,player.y+player.h/2,39+i*8,0,Math.PI*2);ctx.stroke()}for(let i=0;i<8;i++){let a=i*Math.PI/4+performance.now()*.003;ctx.fillStyle='#f7ff9b';ctx.beginPath();ctx.arc(player.x+19+Math.cos(a)*54,player.y+31+Math.sin(a)*54,3,0,7);ctx.fill()}}
 }
 function update(){
  if(gameOver||win)return;
@@ -401,8 +401,8 @@ function update(){
    player.y=ground()-player.h;player.vy=0;player.onGround=true;
  }
  obstacles.forEach(o=>{const hit=player.x+player.w>o.x+5&&player.x<o.x+o.w-5&&player.y+player.h>o.y+5&&player.y<o.y+o.h;if(hit&&invulnerable<=0)loseLife();});
- poops.forEach(p=>{if(!p.got&&Math.abs((player.x+19)-p.x)<30&&Math.abs((player.y+32)-p.y)<44){p.got=true;score++;if(score%10===0)say(score>=30?'¡SÚPER PAPOI!':'¡PAPOI!')}});
- drinks.forEach(d=>{if(!d.got&&Math.abs(player.x-d.x)<35&&Math.abs(player.y-d.y)<50){d.got=true;power=480;say('¡PODER MONSTER!')}});
+ poops.forEach(p=>{if(!p.got&&Math.abs((player.x+player.w/2)-p.x)<30&&Math.abs((player.y+player.h/2)-p.y)<44){p.got=true;score++;if(score%10===0)say(score>=30?'¡SÚPER PAPOI!':'¡PAPOI!')}});
+ drinks.forEach(d=>{if(!d.got&&Math.abs((player.x+player.w/2)-d.x)<35&&Math.abs((player.y+player.h/2)-d.y)<50){d.got=true;power=480;say('¡PODER MONSTER!')}});
  if(power>0)power--;
  sofis.forEach(s=>{if(!s.alive)return;s.x+=s.dir*(level===1?1.05:1.25);if(s.platform&&(s.x<s.minX||s.x>s.maxX)){s.dir*=-1;s.x=Math.max(s.minX,Math.min(s.maxX,s.x));}if(Math.abs(player.x-s.x)<37&&Math.abs(player.y-s.y)<55&&invulnerable<=0){if(player.vy>1&&player.y+player.h-12<s.y+30){s.alive=false;player.vy=-10;say('¡SOFI SUPERADA!')}else{loseLife();}}});
  if(player.x>bedX-25){win=true;say('¡NIVEL '+level+' COMPLETADO! 🛏️');setTimeout(()=>{if(win){level++;win=false;score=0;resetLevel();say('NIVEL '+level)}},1600)}
