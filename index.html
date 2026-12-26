@@ -210,7 +210,7 @@ document.getElementById('shopGrid').addEventListener('click',e=>{
  else return;
  saveShop();renderShop();
 });
-let worldW=2600,poops=[],drinks=[],burgers=[],sofis=[],platforms=[],obstacles=[],heartPickups=[],bedX=2450,boss=null;
+let worldW=2600,poops=[],drinks=[],burgers=[],sofis=[],sofiShots=[],platforms=[],obstacles=[],heartPickups=[],bedX=2450,boss=null;
 const worldNames=['BOSQUE SALVAJE','CIUDAD NOCTURNA','CUEVAS MISTERIOSAS','DESIERTO ARDIENTE','REINO DE HIELO','VOLCÁN FINAL'];
 function worldIndexForLevel(n){return Math.floor((n-1)/5)%6;}
 function resetLevel(){
@@ -218,7 +218,7 @@ function resetLevel(){
  const difficulty=(Math.min(30,Math.max(1,level))-1)/29;
  worldW=3900+(level-1)*55;bedX=worldW-(level>=30?255:145);
  player.x=100;player.y=ground()-player.h;player.vx=0;player.vy=0;player.onGround=false;camera=0;invulnerable=100;shieldReady=true;airJumpUsed=false;
- poops=[];drinks=[];burgers=[];sofis=[];platforms=[];obstacles=[];heartPickups=[];boss=null;
+ poops=[];drinks=[];burgers=[];sofis=[];sofiShots=[];platforms=[];obstacles=[];heartPickups=[];boss=null;
  if(level%5===0){const finalBoss=level===30,bx=bedX-310,bw=finalBoss?112:82,bh=finalBoss?100:78;boss={x:bx,y:ground()-bh,w:bw,h:bh,hp:finalBoss?4:3,maxHp:finalBoss?4:3,dir:1,minX:bx-95,maxX:bx+95,invuln:0,defeated:false};}
  // Los saltos aumentan gradualmente, pero la altura y los huecos se mantienen dentro del alcance.
  const heights=[62,82,68,96,70,90,74,100,76,94,72,98];
@@ -247,10 +247,16 @@ function resetLevel(){
  // Rocas y pinchos del suelo: más frecuentes progresivamente, con huecos para esquivarlos.
  const hazardStep=760-Math.floor(difficulty*230);
  for(let x=520;x<worldW-260;x+=hazardStep+Math.random()*110)obstacles.push({x,y:ground()-25,w:Math.random()<.55?42:54,h:25,type:Math.random()<.55?'rock':'spikes'});
- // Las Sofis patrullan más seguido y un poco más rápido, pero siempre se pueden esquivar o saltar.
- const enemyStep=1100-Math.floor(difficulty*390);
- const enemySpeed=1.05+difficulty*.55;
- for(let x=900;x<worldW-220;x+=enemyStep)sofis.push({x,y:ground()-68,alive:true,dir:Math.random()<.5?-1:1,minX:x-85,maxX:x+85,platform:false,speed:enemySpeed});
+ // Tres clases de Sofía: básica, blindada y tiradora.
+ const enemyStep=980-Math.floor(difficulty*330);
+ for(let x=820;x<worldW-220;x+=enemyStep){
+  const roll=Math.random();let type='normal';
+  if(level>=3&&roll<.25+difficulty*.12)type='tiradora';else if(level>=2&&roll<.48+difficulty*.18)type='tanque';
+  let hp=1,speed=1.35+difficulty*.45;
+  if(type==='tanque'){hp=4;speed=1.65+difficulty*.55;}
+  if(type==='tiradora'){hp=3;speed=.72+difficulty*.18;}
+  sofis.push({x,y:ground()-68,alive:true,dir:Math.random()<.5?-1:1,minX:x-90,maxX:x+90,platform:false,type,hp,maxHp:hp,speed,shotTimer:100});
+ }
 }
 resetLevel();player.y=ground()-player.h;
 function updateLivesHud(){document.getElementById('lives').textContent='❤️'.repeat(lives)+'🖤'.repeat(maxLives-lives);}
@@ -751,7 +757,8 @@ function draw(){
   burgers.forEach(b=>{if(!b.got)drawBurger(b.x,b.y)});
  // El corazón queda visible hasta que Ciro lo pueda usar para recuperar una vida.
  heartPickups.forEach(h=>{if(!h.got&&lives<maxLives)drawExtraLife(h.x,h.y)});
- sofis.forEach(s=>{if(s.alive)drawSofi(s.x,s.y)});
+ sofis.forEach(s=>{if(s.alive){drawSofi(s.x,s.y);if(s.type!=='normal'){ctx.fillStyle='#24152c';ctx.fillRect(s.x-2,s.y-13,54,6);ctx.fillStyle=s.type==='tanque'?'#ff9d36':'#62e8ff';ctx.fillRect(s.x,s.y-12,50*(s.hp/s.maxHp),4);ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText(s.type==='tanque'?'SOFÍA TANQUE':'SOFÍA TIRADORA',s.x+25,s.y-18);ctx.textAlign='left';}}});
+ sofiShots.forEach(p=>{ctx.save();ctx.shadowColor='#ff62c9';ctx.shadowBlur=14;ctx.fillStyle='#ff8bd8';ctx.strokeStyle='#fff2fb';ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x,p.y,9,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();});
  if(level>=30){
   // Gran premio: montaña de hamburguesas y Monster con una PC gamer en la cima.
   const gx=bedX-38, gy=ground();
