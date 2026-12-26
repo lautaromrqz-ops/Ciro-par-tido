@@ -219,7 +219,7 @@ function resetLevel(){
  worldW=3900+(level-1)*55;bedX=worldW-(level>=30?255:145);
  player.x=100;player.y=ground()-player.h;player.vx=0;player.vy=0;player.onGround=false;camera=0;invulnerable=100;shieldReady=true;airJumpUsed=false;
  poops=[];drinks=[];burgers=[];sofis=[];sofiShots=[];platforms=[];obstacles=[];heartPickups=[];boss=null;
- if(level%5===0){const finalBoss=level===30,bx=bedX-310,bw=finalBoss?112:82,bh=finalBoss?100:78;boss={x:bx,y:ground()-bh,w:bw,h:bh,hp:finalBoss?4:3,maxHp:finalBoss?4:3,dir:1,minX:bx-95,maxX:bx+95,invuln:0,defeated:false};}
+ if(level%5===0){const finalBoss=level===30,bx=bedX-310,bw=finalBoss?112:82,bh=finalBoss?100:78,bossHp=finalBoss?4:4+Math.floor(level/5);boss={x:bx,y:ground()-bh,w:bw,h:bh,hp:bossHp,maxHp:bossHp,dir:1,minX:bx-125,maxX:bx+125,invuln:0,defeated:false,speed:2.0+Math.min(2.0,difficulty*2.0),attackTimer:55,attackPhase:0};}
  // Los saltos aumentan gradualmente, pero la altura y los huecos se mantienen dentro del alcance.
  const heights=[58,76,64,88,68,94,72,98,62,84,70,92];
  const step=166-Math.min(24,Math.floor((level-1)*.72));
@@ -953,7 +953,26 @@ function update(){
   if(Math.abs(player.x-s.x)<39&&Math.abs(player.y-s.y)<58&&invulnerable<=0){if(player.vy>1&&player.y+player.h-12<s.y+30){s.hp--;player.vy=-10;playSfx('stomp');if(s.hp<=0){s.alive=false;say('¡SOFÍA DERROTADA!');}else say('¡LE QUEDAN '+s.hp+' VIDAS!');}else loseLife();}
  });
  for(let i=sofiShots.length-1;i>=0;i--){const p=sofiShots[i];p.x+=p.vx;p.y+=p.vy;p.life--;const hit=p.x>player.x+4&&p.x<player.x+player.w-4&&p.y>player.y+5&&p.y<player.y+player.h-5;if(hit&&invulnerable<=0){sofiShots.splice(i,1);loseLife();continue;}if(p.life<=0||p.x<camera-80||p.x>camera+W+100||p.y< -50||p.y>H+50)sofiShots.splice(i,1);}
- if(boss&&!boss.defeated){if(boss.invuln>0)boss.invuln--;boss.x+=boss.dir*1.15;if(boss.x<boss.minX||boss.x>boss.maxX){boss.dir*=-1;boss.x=Math.max(boss.minX,Math.min(boss.maxX,boss.x));}const touching=player.x+player.w>boss.x+8&&player.x<boss.x+boss.w-8&&player.y+player.h>boss.y+8&&player.y<boss.y+boss.h;if(touching&&invulnerable<=0&&boss.invuln<=0){if(player.vy>1&&player.y+player.h-12<boss.y+35){boss.hp--;boss.invuln=48;player.vy=-11;playSfx('stomp');if(boss.hp<=0){boss.defeated=true;playSfx('win');say('¡JEFE DERROTADO! 🏆');}else{say('¡GOLPE AL JEFE!');}}else{loseLife();}}}
+ if(boss&&!boss.defeated){
+   if(boss.invuln>0)boss.invuln--;
+   // Jefes más veloces: aceleran según el nivel y persiguen a Ciro dentro de su arena.
+   boss.x+=boss.dir*boss.speed;
+   if(boss.x<boss.minX||boss.x>boss.maxX){boss.dir*=-1;boss.x=Math.max(boss.minX,Math.min(boss.maxX,boss.x));}
+   if(player.x<boss.x-20)boss.dir=-1;else if(player.x>boss.x+boss.w+20)boss.dir=1;
+   // Disparos dirigidos y ráfagas más frecuentes en los jefes de niveles altos.
+   boss.attackTimer--;
+   if(boss.attackTimer<=0&&Math.abs(player.x-boss.x)<760){
+    const sx=boss.x+boss.w/2,sy=boss.y+boss.h*.38,dx=player.x+player.w/2-sx,dy=player.y+player.h/2-sy,mag=Math.max(1,Math.hypot(dx,dy)),shotSpeed=4.2+Math.min(2.0,difficulty*1.8);
+    const spread=level>=20?[-.16,0,.16]:level>=10?[-.09,.09]:[0];
+    spread.forEach(angle=>{const c=Math.cos(angle),sn=Math.sin(angle),vx=dx/mag*c-dy/mag*sn,vy=dx/mag*sn+dy/mag*c;sofiShots.push({x:sx,y:sy,vx:vx*shotSpeed,vy:vy*shotSpeed,life:210,bossShot:true});});
+    boss.attackTimer=Math.max(42,105-Math.floor(difficulty*48));
+   }
+   const touching=player.x+player.w>boss.x+8&&player.x<boss.x+boss.w-8&&player.y+player.h>boss.y+8&&player.y<boss.y+boss.h;
+   if(touching&&invulnerable<=0&&boss.invuln<=0){
+    if(player.vy>1&&player.y+player.h-12<boss.y+35){boss.hp--;boss.invuln=level>=20?62:52;player.vy=-11;playSfx('stomp');if(boss.hp<=0){boss.defeated=true;playSfx('win');say('¡JEFE DERROTADO! 🏆');}else{say('¡GOLPE AL JEFE! '+boss.hp+' ❤️');}}
+    else loseLife();
+   }
+  }
  if(player.x>bedX-25&&(!boss||boss.defeated)){win=true;playSfx('win');if(level>=30){say('¡CAMPEÓN! 30 / 30 🏆');}else{say('¡NIVEL '+level+' COMPLETADO! 🛏️');setTimeout(()=>{if(win){level++;win=false;score=0;resetLevel();document.getElementById('level').textContent='NIVEL '+level+' / 30 · '+worldNames[worldIndexForLevel(level)];say('NIVEL '+level)}},1600)}}
  camera=Math.max(0,Math.min(worldW-W,player.x-W*.36));
  document.getElementById('score').textContent='💩 '+score;updateCoinHud();
