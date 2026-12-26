@@ -79,12 +79,17 @@ const ciroSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="256" height="384
 <!-- brazo izquierdo -->
 <path d="M87 157q-13 1-19 17-4 10-5 24l-7 37q-2 11 4 17 5 6 13 5 9-1 12-12l12-46q5-17 5-28-1-10-15-14z" fill="url(#skin)" stroke="#754638" stroke-width="4" stroke-linejoin="round"/>
 <!-- yeso brazo derecho -->
-<path d="M171 157q12-5 21 7 7 9 10 23l12 52q4 13-2 20-5 7-14 6-10-1-14-13l-15-58q-5-17-5-25 0-8 7-12z" fill="url(#cast)" stroke="#77756d" stroke-width="4" stroke-linejoin="round"/>
-<path d="M174 171q15 8 28-1m-25 18q14 8 30 0m-25 20q14 8 31 0m-26 19q14 7 31-1m-25 19q12 7 28-1" fill="none" stroke="#c5c1b7" stroke-width="5"/>
-<path d="M177 166q8 8 18 5M181 184l18 1m-14 18 18 2m-14 18 18 2m-13 17 17 1" fill="none" stroke="#fffef8" stroke-width="2.2" opacity=".82"/>
-<path d="M181 174l4 4m7 8 4 4m-8 13 4 4m7 10 4 4m-7 11 4 4" fill="none" stroke="#b5b1a8" stroke-width="1.5" opacity=".65"/>
-<path d="M173 165q-7 24 4 49" fill="none" stroke="#fff" stroke-width="3" opacity=".55"/>
-<path d="M174 158q9-9 20-2l8 8q-13 7-25 3z" fill="#fffdf4" stroke="#aaa79f" stroke-width="3"/>
+<!-- yeso rígido: prisma anatómico con caras planas y bordes definidos -->
+<path d="M169 157 181 151 195 157 202 174 208 198 217 235 214 249 202 258 187 253 180 239 169 198 163 174 164 163Z" fill="url(#cast)" stroke="#77756d" stroke-width="4.5" stroke-linejoin="miter"/>
+<path d="M169 157 181 151 195 157 202 174 190 180 176 174 164 163Z" fill="#fffef4" stroke="#aaa79f" stroke-width="3" stroke-linejoin="miter"/>
+<path d="M176 174 190 180 202 174 208 198 195 205 181 199Z" fill="#e8e6dc" stroke="#b8b5aa" stroke-width="2"/>
+<path d="M181 199 195 205 208 198 217 235 202 243 187 237Z" fill="#d8d6cc" stroke="#aaa79f" stroke-width="2"/>
+<path d="M187 237 202 243 217 235 214 249 202 258 187 253 180 239Z" fill="#f4f2e9" stroke="#aaa79f" stroke-width="2.5" stroke-linejoin="miter"/>
+<!-- vendas cruzadas, rectas y visibles -->
+<path d="M166 174 201 184M172 194 207 204M178 215 212 225M184 237 216 246" fill="none" stroke="#b8b5aa" stroke-width="4" opacity=".9"/>
+<path d="M166 172 201 182M172 192 207 202M178 213 212 223M184 235 216 244" fill="none" stroke="#fffef8" stroke-width="1.8" opacity=".95"/>
+<path d="M173 164 183 159 194 164M187 250 201 254 211 247" fill="none" stroke="#fff" stroke-width="2" opacity=".85"/>
+<path d="M171 181 179 185M178 205 187 209M185 229 194 233" fill="none" stroke="#99968d" stroke-width="1.5" opacity=".65"/>
 <!-- cuello y orejas -->
 <path d="M111 107h38v54q-18 15-38 0z" fill="url(#skin)" stroke="#754638" stroke-width="4"/>
 <ellipse cx="80" cy="91" rx="15" ry="22" fill="url(#skin)"/><ellipse cx="176" cy="91" rx="15" ry="22" fill="url(#skin)"/>
