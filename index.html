@@ -214,7 +214,7 @@ function resetLevel(){
  worldW=3900+(level-1)*55;bedX=worldW-(level>=30?255:145);
  player.x=100;player.y=ground()-player.h;player.vx=0;player.vy=0;player.onGround=false;camera=0;invulnerable=100;shieldReady=true;airJumpUsed=false;
  poops=[];drinks=[];burgers=[];sofis=[];platforms=[];obstacles=[];heartPickups=[];boss=null;
- if(level%5===0){const bx=bedX-310;boss={x:bx,y:ground()-78,w:82,h:78,hp:3,maxHp:3,dir:1,minX:bx-95,maxX:bx+95,invuln:0,defeated:false};}
+ if(level%5===0){const finalBoss=level===30,bx=bedX-310,bw=finalBoss?112:82,bh=finalBoss?100:78;boss={x:bx,y:ground()-bh,w:bw,h:bh,hp:3,maxHp:3,dir:1,minX:bx-95,maxX:bx+95,invuln:0,defeated:false};}
  // Los saltos aumentan gradualmente, pero la altura y los huecos se mantienen dentro del alcance.
  const heights=[62,82,68,96,70,90,74,100,76,94,72,98];
  const step=225-Math.min(16,Math.floor((level-1)*.56));
@@ -854,7 +854,7 @@ function draw(){
 function drawExtraLife(x,y){
  const bob=Math.sin(performance.now()*.006+x)*3;ctx.save();ctx.translate(x,y+bob);ctx.shadowColor='#ff477e';ctx.shadowBlur=13;ctx.fillStyle='#ff477e';ctx.beginPath();ctx.moveTo(0,10);ctx.bezierCurveTo(-29,-8,-17,-27,-3,-18);ctx.bezierCurveTo(2,-15,0,-10,0,-10);ctx.bezierCurveTo(0,-10,4,-15,9,-18);ctx.bezierCurveTo(25,-27,31,-7,0,10);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#fff1f6';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#fff';ctx.globalAlpha=.85;ctx.beginPath();ctx.ellipse(-7,-13,3,5,-.5,0,Math.PI*2);ctx.fill();ctx.restore();
 }
-const bossNames=['GUARDIÁN DEL BOSQUE','ROBOT URBANO','GOLEM CRISTALINO','REY ESCORPIÓN','YETI GLACIAL','DEMONIO DE MAGMA'];
+const bossNames=['GUARDIÁN DEL BOSQUE','ROBOT URBANO','GOLEM CRISTALINO','REY ESCORPIÓN','YETI GLACIAL','SOFÍA SUPREMA'];
 function drawBossCharacter(b,kind){
  ctx.save();ctx.translate(b.x,b.y);ctx.shadowColor='#0009';ctx.shadowBlur=12;
  const ellipse=(x,y,rx,ry,color)=>{ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill()};
@@ -891,8 +891,27 @@ function drawBossCharacter(b,kind){
   ellipse(28,43,7,9,'#fff');ellipse(55,43,7,9,'#fff');ellipse(29,44,3,5,'#236078');ellipse(56,44,3,5,'#236078');
   ellipse(42,58,11,8,'#397f9b');poly([[30,61],[35,70],[39,62]],'#fff');poly([[47,62],[52,70],[55,61]],'#fff');
   ctx.strokeStyle='#d7f8ff';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(15,52);ctx.lineTo(3,70);ctx.moveTo(68,51);ctx.lineTo(79,69);ctx.stroke();
+ }else if(kind===5){
+  // Sofía gigante transformada: conserva su rostro y sus rulos, con armadura oscura y aura volcánica.
+  ctx.save();ctx.translate(41,76);ctx.scale(1.08,1.08);
+  const aura=ctx.createRadialGradient(0,-42,12,0,-42,92);aura.addColorStop(0,'#ff8aab99');aura.addColorStop(.55,'#b52c9a55');aura.addColorStop(1,'#5b123000');ctx.fillStyle=aura;ctx.beginPath();ctx.ellipse(0,-43,83,100,0,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#ff6b87';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-34,-119);ctx.lineTo(-48,-145);ctx.lineTo(-17,-132);ctx.moveTo(34,-119);ctx.lineTo(48,-145);ctx.lineTo(17,-132);ctx.stroke();
+  if(typeof sofiSprite!=='undefined'&&sofiSprite.complete&&sofiSprite.naturalWidth){
+   ctx.save();ctx.shadowColor='#f05aa8';ctx.shadowBlur=18;ctx.imageSmoothingEnabled=true;ctx.drawImage(sofiSprite,-57,-153,114,160);ctx.restore();
+  }else{
+   // Fallback ilustrado si la imagen de Sofía todavía no terminó de cargar.
+   ellipse(0,-105,25,28,'#d99a78');ellipse(-20,-112,12,17,'#4b202e');ellipse(20,-112,12,17,'#4b202e');ellipse(-14,-132,12,12,'#4b202e');ellipse(0,-139,13,12,'#4b202e');ellipse(15,-130,12,13,'#4b202e');
+   ellipse(-8,-106,3,4,'#fff');ellipse(8,-106,3,4,'#fff');ellipse(-8,-106,1.5,2,'#26152b');ellipse(8,-106,1.5,2,'#26152b');
+   poly([[-22,-79],[-35,-4],[35,-4],[22,-79]],'#9e287a');
+  }
+  // Hombreras, guanteletes y detalles de energía rosa/violeta.
+  poly([[-42,-75],[-63,-61],[-47,-39],[-25,-54]],'#53234f');poly([[42,-75],[63,-61],[47,-39],[25,-54]],'#53234f');
+  ctx.strokeStyle='#ff91c8';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-39,-64);ctx.lineTo(-49,-49);ctx.moveTo(39,-64);ctx.lineTo(49,-49);ctx.stroke();
+  poly([[-33,-5],[-24,-27],[-13,-12],[0,-23],[13,-12],[24,-27],[33,-5]],'#4c1c55');
+  ctx.fillStyle='#ffb0d9';ctx.shadowColor='#ff4b9c';ctx.shadowBlur=12;ctx.beginPath();ctx.arc(0,-48,7,0,Math.PI*2);ctx.fill();
+  ctx.restore();
  }else{
-  // Demonio de magma: cuernos, roca volcánica y grietas incandescentes.
+  // Respaldo visual del jefe volcánico.
   poly([[11,76],[8,42],[17,23],[28,17],[41,24],[56,16],[72,34],[74,76]],'#392d35');
   poly([[18,27],[9,3],[31,17]],'#ff7138');poly([[53,18],[72,0],[66,30]],'#ff7138');
   ctx.strokeStyle='#ff6a32';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(25,28);ctx.lineTo(34,39);ctx.lineTo(28,52);ctx.moveTo(57,27);ctx.lineTo(49,42);ctx.lineTo(59,53);ctx.stroke();
