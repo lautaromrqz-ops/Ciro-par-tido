@@ -90,7 +90,7 @@ func _build_hud() -> void:
 	row.add_theme_constant_override("separation", 24)
 	top.add_child(row)
 	stats_label = Label.new()
-	stats_label.add_theme_font_size_override("font_size", 22)
+	stats_label.add_theme_font_size_override("font_size", 16)
 	stats_label.add_theme_color_override("font_color", Color.WHITE)
 	row.add_child(stats_label)
 	var pause := _button("Ⅱ", Vector2(874, 14), Vector2(70, 62))
