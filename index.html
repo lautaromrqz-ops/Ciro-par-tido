@@ -317,23 +317,20 @@ const ciroSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="448
 <path d="M96 179Q79 184 73 207L57 253Q51 269 63 278Q76 284 85 267L105 224Q115 203 108 188Z" fill="url(#cSkin)" stroke="#694537" stroke-width="4.5"/>
 <path d="M62 265Q52 272 56 286L65 298Q77 302 84 289L88 273Q76 264 62 265Z" fill="url(#cSkin)" stroke="#694537" stroke-width="4"/>
 <path d="M59 282l-6 9m15-6-2 12m12-14 1 11" fill="none" stroke="#9a604b" stroke-width="2.5" stroke-linecap="round"/>
-<!-- brazo derecho fracturado: brazo flexionado, yeso envolvente y cabestrillo -->
-<path d="M224 179Q241 184 247 207L263 247Q269 262 258 275Q246 285 235 267L214 224Q204 203 212 188Z" fill="url(#cSkin)" stroke="#694537" stroke-width="4.5"/>
-<!-- cabestrillo de tela bajo el antebrazo, sujeto al hombro -->
-<path d="M194 165Q207 171 218 187L245 249Q257 275 279 293Q269 309 249 306Q229 296 218 273L191 210Q182 187 194 165Z" fill="#657d8b" stroke="#344957" stroke-width="4.5" stroke-linejoin="round"/>
-<path d="M199 177Q211 190 222 215L247 272Q257 291 272 297" fill="none" stroke="#c0cbd0" stroke-width="3" opacity=".75"/>
-<!-- yeso anatómico desde debajo del codo hasta la muñeca -->
-<path d="M218 195Q230 184 246 194L264 239Q274 259 267 277L252 292Q239 290 231 275L212 229Q207 210 218 195Z" fill="url(#cCast)" stroke="#85847d" stroke-width="5" stroke-linejoin="round"/>
-<path d="M218 198Q231 188 245 197L252 213Q236 222 218 215Z" fill="#fffef9" stroke="#c0beb5" stroke-width="2.5"/>
-<path d="M218 215Q237 223 252 213L263 240Q247 251 229 239Z" fill="#d4d2ca" stroke="#a7a59d" stroke-width="2.5"/>
-<path d="M229 239Q247 251 263 240L272 261Q268 279 252 289L236 273Z" fill="#f5f3eb" stroke="#aaa89f" stroke-width="2.5"/>
-<!-- vendas cruzadas con relieve -->
-<path d="M214 207Q233 219 254 208M221 229Q242 244 263 233M231 252Q250 267 269 255M240 273Q255 285 265 275" fill="none" stroke="#aaa89f" stroke-width="4.5" opacity=".85"/>
-<path d="M214 205Q233 217 252 207M222 227Q241 241 260 231M232 250Q249 263 266 253" fill="none" stroke="#fff" stroke-width="2" opacity=".95"/>
-<!-- abertura del yeso, pulgar y dedos visibles -->
-<path d="M250 283Q260 277 273 285L283 299Q283 311 271 315L255 307L246 295Z" fill="url(#cSkin)" stroke="#694537" stroke-width="3.5"/>
-<path d="M270 299Q282 298 286 307Q287 316 279 319Q270 319 267 311M258 304Q267 301 271 309Q273 317 265 320Q257 320 254 313" fill="url(#cSkin)" stroke="#694537" stroke-width="2.5"/>
-<path d="M277 303Q282 307 280 313M262 309Q267 312 265 317" fill="none" stroke="#f4c5a7" stroke-width="2" stroke-linecap="round"/>
+<!-- brazo derecho con codo flexionado y yeso anatómico liso -->
+<path d="M224 179Q241 184 247 207L255 229Q258 242 247 251L228 250Q218 244 215 230L207 204Q205 188 212 183Z" fill="url(#cSkin)" stroke="#694537" stroke-width="4.5" stroke-linejoin="round"/>
+<!-- antebrazo doblado hacia el torso, cubierto por un yeso rígido y limpio -->
+<path d="M247 235Q243 249 228 254L201 268Q187 275 178 264L173 249Q176 237 190 230L220 216Q237 210 247 221Q253 227 247 235Z" fill="url(#cCast)" stroke="#777a78" stroke-width="5" stroke-linejoin="round"/>
+<!-- borde acolchado superior e inferior del yeso, sin vendas -->
+<path d="M239 221Q247 226 247 235Q243 244 233 249" fill="none" stroke="#fffefa" stroke-width="5" stroke-linecap="round"/>
+<path d="M181 248Q180 257 187 265Q194 269 202 264" fill="none" stroke="#fdfbf4" stroke-width="5" stroke-linecap="round"/>
+<!-- superficie lisa con reflejo suave y volumen -->
+<path d="M224 226Q213 235 193 245Q185 250 184 257" fill="none" stroke="#fff" stroke-width="4" opacity=".72" stroke-linecap="round"/>
+<path d="M235 239Q218 251 198 258" fill="none" stroke="#a6a8a3" stroke-width="2.2" opacity=".55" stroke-linecap="round"/>
+<!-- mano y dedos asomando por el extremo del yeso -->
+<path d="M179 259Q168 261 164 271L166 285Q171 294 182 289L196 277L192 264Z" fill="url(#cSkin)" stroke="#694537" stroke-width="3.5" stroke-linejoin="round"/>
+<path d="M169 276Q162 285 169 293Q176 297 182 289M178 279Q174 291 182 295Q190 296 193 286M188 274Q187 285 195 288Q202 286 200 278" fill="url(#cSkin)" stroke="#694537" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M169 286Q174 289 178 286M183 288Q188 290 192 284" fill="none" stroke="#f4c5a7" stroke-width="2" stroke-linecap="round"/>
 <!-- cuello, orejas y cara -->
 <path d="M140 132H180V171Q160 185 140 171Z" fill="url(#cSkin)" stroke="#8d5b48" stroke-width="3.5"/>
 <path d="M112 82Q94 74 96 102Q98 122 117 124M208 82Q226 74 224 102Q222 122 203 124" fill="url(#cSkin)" stroke="#8d5b48" stroke-width="3.5"/>
@@ -374,13 +371,7 @@ const ciroSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="448
  <path d="M91 198Q101 188 111 188M229 198Q219 188 209 188M88 346Q119 365 160 366Q201 365 232 346" stroke="#eef3f4" stroke-width="2.2" opacity=".72"/>
  <path d="M104 222Q108 242 105 263M216 222Q212 242 215 263M119 300Q160 315 201 300" stroke="#555555" stroke-width="2" opacity=".55"/>
  <path d="M145 184Q160 193 175 184" stroke="#fff" stroke-width="2" opacity=".65"/>
- <!-- textura fina en el yeso, bordes acolchados y sujeciones -->
- <path d="M216 201Q231 210 249 201M222 224Q241 238 259 226M232 249Q251 262 266 248M242 271Q255 282 268 268" stroke="#fff" stroke-width="2.2" opacity=".9"/>
- <path d="M214 211Q233 223 255 212M224 238Q243 251 264 239M235 262Q251 275 269 260" stroke="#8e918c" stroke-width="1.5" opacity=".7"/>
- <path d="M218 194Q235 186 248 196L252 204Q234 214 215 205Z" fill="#fff" stroke="#aaa9a2" stroke-width="1.6"/>
- <!-- pliegues naturales del cabestrillo -->
- <path d="M204 190Q220 221 235 255M218 205Q233 239 248 276M239 280Q253 294 270 299" stroke="#d2dce0" stroke-width="2.4" opacity=".8"/>
-</g>
+
 <!-- cara más juvenil: ojos expresivos, mejillas suaves, sin rasgos de adulto -->
 <ellipse cx="139" cy="108" rx="4.2" ry="6" fill="url(#cEye)"/><ellipse cx="182" cy="108" rx="4.2" ry="6" fill="url(#cEye)"/>
 <circle cx="140" cy="106" r="1.7" fill="#fff"/><circle cx="183" cy="106" r="1.7" fill="#fff"/>
@@ -394,8 +385,6 @@ const ciroSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="448
 <path d="M150 198L160 192L170 198L160 207Z" fill="#607786" stroke="#dce6e9" stroke-width="1.6"/>
 <path d="M160 195L164 199L160 203L156 199Z" fill="#d9e6eb"/>
 <path d="M87 321Q121 341 160 343Q199 341 233 321" fill="none" stroke="#d5e0e4" stroke-width="2.3" opacity=".75"/>
-<!-- dedos y terminación acolchada del yeso -->
-<path d="M252 290Q264 285 275 294M254 300Q267 296 279 305" fill="none" stroke="#f5eee2" stroke-width="2" opacity=".85"/>
 </svg>`;
 const sofiSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="448" viewBox="0 0 320 448">
 <defs>
