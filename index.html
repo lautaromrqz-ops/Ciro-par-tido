@@ -219,7 +219,7 @@ function resetLevel(){
  worldW=3900+(level-1)*55;bedX=worldW-(level>=30?255:145);
  player.x=100;player.y=ground()-player.h;player.vx=0;player.vy=0;player.onGround=false;camera=0;invulnerable=100;shieldReady=true;airJumpUsed=false;
  poops=[];drinks=[];burgers=[];sofis=[];sofiShots=[];platforms=[];obstacles=[];heartPickups=[];boss=null;
- if(level%5===0){const finalBoss=level===30,bx=bedX-310,bw=finalBoss?112:82,bh=finalBoss?100:78,bossHp=finalBoss?4:4+Math.floor(level/5);boss={x:bx,y:ground()-bh,w:bw,h:bh,hp:bossHp,maxHp:bossHp,dir:1,minX:bx-125,maxX:bx+125,invuln:0,defeated:false,speed:2.0+Math.min(2.0,difficulty*2.0),attackTimer:55,attackPhase:0};}
+ if(level%5===0){const finalBoss=level===30,bx=bedX-310,bw=finalBoss?112:82,bh=finalBoss?100:78,bossHp=finalBoss?12:4+Math.floor(level/5),bossSpeed=finalBoss?5.2:2.0+Math.min(2.0,difficulty*2.0);boss={x:bx,y:ground()-bh,w:bw,h:bh,hp:bossHp,maxHp:bossHp,dir:1,minX:bx-145,maxX:bx+145,invuln:0,defeated:false,speed:bossSpeed,attackTimer:finalBoss?28:55,attackPhase:0};}
  // Los saltos aumentan gradualmente, pero la altura y los huecos se mantienen dentro del alcance.
  const heights=[58,76,64,88,68,94,72,98,62,84,70,92];
  const step=166-Math.min(24,Math.floor((level-1)*.72));
@@ -962,10 +962,10 @@ function update(){
    // Disparos dirigidos y ráfagas más frecuentes en los jefes de niveles altos.
    boss.attackTimer--;
    if(boss.attackTimer<=0&&Math.abs(player.x-boss.x)<760){
-    const sx=boss.x+boss.w/2,sy=boss.y+boss.h*.38,dx=player.x+player.w/2-sx,dy=player.y+player.h/2-sy,mag=Math.max(1,Math.hypot(dx,dy)),shotSpeed=4.2+Math.min(2.0,difficulty*1.8);
-    const spread=level>=20?[-.16,0,.16]:level>=10?[-.09,.09]:[0];
+    const sx=boss.x+boss.w/2,sy=boss.y+boss.h*.38,dx=player.x+player.w/2-sx,dy=player.y+player.h/2-sy,mag=Math.max(1,Math.hypot(dx,dy)),shotSpeed=level===30?8.2:4.2+Math.min(2.0,difficulty*1.8);
+    const spread=level===30?[-.32,-.16,0,.16,.32]:level>=20?[-.16,0,.16]:level>=10?[-.09,.09]:[0];
     spread.forEach(angle=>{const c=Math.cos(angle),sn=Math.sin(angle),vx=dx/mag*c-dy/mag*sn,vy=dx/mag*sn+dy/mag*c;sofiShots.push({x:sx,y:sy,vx:vx*shotSpeed,vy:vy*shotSpeed,life:210,bossShot:true});});
-    boss.attackTimer=Math.max(42,105-Math.floor(difficulty*48));
+    boss.attackTimer=level===30?28:Math.max(42,105-Math.floor(difficulty*48));
    }
    const touching=player.x+player.w>boss.x+8&&player.x<boss.x+boss.w-8&&player.y+player.h>boss.y+8&&player.y<boss.y+boss.h;
    if(touching&&invulnerable<=0&&boss.invuln<=0){
