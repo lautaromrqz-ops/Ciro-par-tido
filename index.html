@@ -76,6 +76,9 @@ const ciroSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="448
  <linearGradient id="cCast" x1="0" y1="0" x2="1" y2=".3"><stop stop-color="#fffef8"/><stop offset=".45" stop-color="#e4e2d9"/><stop offset=".8" stop-color="#b8b8b2"/><stop offset="1" stop-color="#f8f6ed"/></linearGradient>
  <linearGradient id="cSole" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#e9ad89"/><stop offset="1" stop-color="#a96752"/></linearGradient>
  <filter id="cBlur"><feGaussianBlur stdDeviation="5"/></filter>
+ <linearGradient id="cMetal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8fbfc"/><stop offset=".35" stop-color="#8fa2ad"/><stop offset=".62" stop-color="#e7eef0"/><stop offset="1" stop-color="#526976"/></linearGradient>
+ <linearGradient id="cThread" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#8d9ba2"/></linearGradient>
+ <radialGradient id="cEye"><stop stop-color="#7f9b8a"/><stop offset=".65" stop-color="#3d5d50"/><stop offset="1" stop-color="#1e302b"/></radialGradient>
 </defs>
 <ellipse cx="160" cy="433" rx="79" ry="8" fill="#0b1520" opacity=".27" filter="url(#cBlur)"/>
 <!-- piernas, rodillas y pies -->
@@ -143,6 +146,38 @@ const ciroSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="448
 <!-- sombras suaves de cara, pliegues y volumen -->
 <path d="M119 123Q126 139 142 145M201 123Q194 140 179 145" fill="none" stroke="#a66a55" stroke-width="2.5" opacity=".38"/>
 <g fill="none" stroke-linecap="round"><path d="M92 218L86 268M228 218L235 256M112 284Q160 302 208 284M119 314Q160 331 201 314" stroke="#263d4b" stroke-width="3" opacity=".55"/><path d="M132 188Q124 222 129 254M189 188Q197 222 192 254" stroke="#f6f8f5" stroke-width="2.2" opacity=".4"/></g>
+
+<!-- acabado premium del personaje: detalles finos de ropa, piel y yeso -->
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+ <!-- mechones rizados con volumen y reflejos naturales -->
+ <path d="M100 56Q103 29 124 26Q139 26 142 43M146 29Q153 14 168 20Q181 25 178 42M183 48Q194 31 207 45M99 68Q107 54 119 55M139 62Q151 44 166 51M177 70Q190 55 202 64" stroke="#9a91a4" stroke-width="3.5" opacity=".8"/>
+ <path d="M109 39Q119 27 130 32M151 27Q161 20 169 28M188 41Q197 38 201 47" stroke="#d0c4d2" stroke-width="1.8" opacity=".62"/>
+ <!-- detalles textiles y costuras de la musculosa -->
+ <path d="M91 198Q101 188 111 188M229 198Q219 188 209 188M88 316Q119 335 160 337Q201 335 232 316" stroke="#eef3f4" stroke-width="2.2" opacity=".72"/>
+ <path d="M104 222Q108 242 105 263M216 222Q212 242 215 263M119 276Q160 290 201 276" stroke="#354d5b" stroke-width="2" opacity=".55"/>
+ <path d="M145 184Q160 193 175 184" stroke="#fff" stroke-width="2" opacity=".65"/>
+ <!-- textura fina en el yeso, bordes acolchados y sujeciones -->
+ <path d="M216 201Q231 210 249 201M222 224Q241 238 259 226M232 249Q251 262 266 248M242 271Q255 282 268 268" stroke="#fff" stroke-width="2.2" opacity=".9"/>
+ <path d="M214 211Q233 223 255 212M224 238Q243 251 264 239M235 262Q251 275 269 260" stroke="#8e918c" stroke-width="1.5" opacity=".7"/>
+ <path d="M218 194Q235 186 248 196L252 204Q234 214 215 205Z" fill="#fff" stroke="#aaa9a2" stroke-width="1.6"/>
+ <!-- pliegues naturales del cabestrillo -->
+ <path d="M204 190Q220 221 235 255M218 205Q233 239 248 276M239 280Q253 294 270 299" stroke="#d2dce0" stroke-width="2.4" opacity=".8"/>
+</g>
+<!-- cara más juvenil: ojos expresivos, mejillas suaves, sin rasgos de adulto -->
+<ellipse cx="139" cy="108" rx="4.2" ry="6" fill="url(#cEye)"/><ellipse cx="182" cy="108" rx="4.2" ry="6" fill="url(#cEye)"/>
+<circle cx="140" cy="106" r="1.7" fill="#fff"/><circle cx="183" cy="106" r="1.7" fill="#fff"/>
+<path d="M125 103Q137 96 150 103M170 103Q183 96 195 103" fill="none" stroke="#392824" stroke-width="2.3" stroke-linecap="round"/>
+<path d="M145 144Q160 150 175 144" fill="none" stroke="#9b594d" stroke-width="2.8" stroke-linecap="round"/>
+<path d="M151 146Q160 148 169 145" fill="none" stroke="#f7d8c7" stroke-width="1.6"/>
+<ellipse cx="124" cy="132" rx="9" ry="4.5" fill="#e88f83" opacity=".23"/><ellipse cx="196" cy="132" rx="9" ry="4.5" fill="#e88f83" opacity=".23"/>
+<path d="M119 124Q127 137 141 141M201 124Q193 137 179 141" fill="none" stroke="#f5c3a9" stroke-width="2" opacity=".5"/>
+<!-- pequeñas terminaciones de lujo: pespuntes, emblema discreto y ribetes -->
+<path d="M135 171Q160 185 185 171" fill="none" stroke="url(#cThread)" stroke-width="2.5" opacity=".8"/>
+<path d="M150 198L160 192L170 198L160 207Z" fill="#607786" stroke="#dce6e9" stroke-width="1.6"/>
+<path d="M160 195L164 199L160 203L156 199Z" fill="#d9e6eb"/>
+<path d="M87 321Q121 341 160 343Q199 341 233 321" fill="none" stroke="#d5e0e4" stroke-width="2.3" opacity=".75"/>
+<!-- dedos y terminación acolchada del yeso -->
+<path d="M252 290Q264 285 275 294M254 300Q267 296 279 305" fill="none" stroke="#f5eee2" stroke-width="2" opacity=".85"/>
 </svg>`;
 const sofiSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="448" viewBox="0 0 320 448">
 <defs>
