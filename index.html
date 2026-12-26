@@ -441,7 +441,47 @@ const sofiSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="448
 </svg>`;
 function loadSvgSprite(img, svg){img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);}
 loadSvgSprite(sofiSprite,sofiSvg);
-function drawCiro(x,y){ /* Diseño anterior retirado; se creará uno nuevo desde cero. */ }
+function drawCiro(x,y){
+ const t=performance.now()/1000,run=Math.abs(player.vx)>.2&&player.onGround;
+ const step=run?Math.sin(t*13)*4:0,bob=run?Math.abs(Math.sin(t*13))*1.5:Math.sin(t*3)*.5;
+ const skin=ctx.createLinearGradient(-17,-90,17,-8);skin.addColorStop(0,'#c1845b');skin.addColorStop(.5,'#a96c49');skin.addColorStop(1,'#75462f');
+ ctx.save();ctx.translate(x+22,y+66+bob);ctx.scale((player.face||1)*.62,.62);ctx.lineCap='round';ctx.lineJoin='round';
+ // Sombra y piernas.
+ ctx.globalAlpha=.25;ctx.fillStyle='#101820';ctx.beginPath();ctx.ellipse(0,2,25,4,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+ ctx.strokeStyle='#55382d';ctx.lineWidth=11;ctx.beginPath();ctx.moveTo(-7,-29);ctx.lineTo(-9+step,-8);ctx.moveTo(7,-29);ctx.lineTo(9-step,-8);ctx.stroke();
+ ctx.strokeStyle=skin;ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(-7,-29);ctx.lineTo(-9+step,-8);ctx.moveTo(7,-29);ctx.lineTo(9-step,-8);ctx.stroke();
+ ctx.fillStyle='#a96c49';ctx.beginPath();ctx.ellipse(-12+step,-5,8,3,0,0,Math.PI*2);ctx.ellipse(12-step,-5,8,3,0,0,Math.PI*2);ctx.fill();
+ // Musculosa gris de tela, con sisas, cuello y pliegues.
+ const cloth=ctx.createLinearGradient(-20,-70,20,-25);cloth.addColorStop(0,'#b9bec2');cloth.addColorStop(.3,'#858d95');cloth.addColorStop(.7,'#59616a');cloth.addColorStop(1,'#343b43');
+ ctx.fillStyle=cloth;ctx.strokeStyle='#303840';ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(-13,-68);ctx.quadraticCurveTo(-19,-67,-19,-58);ctx.lineTo(-16,-27);ctx.quadraticCurveTo(0,-23,16,-27);ctx.lineTo(19,-58);ctx.quadraticCurveTo(18,-67,12,-68);ctx.lineTo(7,-63);ctx.quadraticCurveTo(0,-58,-7,-63);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.strokeStyle='#d9dcdf';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-7,-63);ctx.quadraticCurveTo(0,-57,7,-63);ctx.moveTo(-14,-54);ctx.lineTo(-12,-31);ctx.moveTo(13,-53);ctx.lineTo(11,-31);ctx.stroke();
+ ctx.strokeStyle='#414951';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(-13,-34);ctx.quadraticCurveTo(0,-31,13,-34);ctx.moveTo(-10,-47);ctx.quadraticCurveTo(-5,-43,-7,-38);ctx.moveTo(8,-49);ctx.quadraticCurveTo(4,-44,7,-40);ctx.stroke();
+ // Brazo izquierdo libre.
+ ctx.strokeStyle='#70452f';ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(-15,-59);ctx.quadraticCurveTo(-24,-49,-20,-37);ctx.stroke();ctx.strokeStyle=skin;ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(-15,-59);ctx.quadraticCurveTo(-24,-49,-20,-37);ctx.stroke();
+ ctx.fillStyle='#a96c49';ctx.beginPath();ctx.ellipse(-20,-35,4,5,0,0,Math.PI*2);ctx.fill();
+ // Brazo derecho doblado y cubierto por un yeso blanco, sin vendas colgantes.
+ ctx.strokeStyle='#70452f';ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(14,-59);ctx.quadraticCurveTo(24,-53,18,-44);ctx.lineTo(8,-48);ctx.stroke();
+ const plaster=ctx.createLinearGradient(6,-56,23,-42);plaster.addColorStop(0,'#fffef7');plaster.addColorStop(.5,'#e8e7df');plaster.addColorStop(1,'#bfc1be');
+ ctx.fillStyle=plaster;ctx.strokeStyle='#858986';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(12,-56);ctx.quadraticCurveTo(22,-55,22,-48);ctx.lineTo(10,-41);ctx.quadraticCurveTo(5,-45,8,-52);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.strokeStyle='#c5c6c1';ctx.lineWidth=1;for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(9+i*3,-54+i*.4);ctx.lineTo(13+i*3,-44+i*.2);ctx.stroke();}
+ ctx.fillStyle='#a96c49';ctx.beginPath();ctx.ellipse(7,-47,3.2,3.5,-.4,0,Math.PI*2);ctx.fill();
+ // Cuello y rostro infantil.
+ ctx.fillStyle=skin;ctx.beginPath();ctx.roundRect(-5,-77,10,12,3);ctx.fill();
+ const face=ctx.createLinearGradient(-13,-108,13,-77);face.addColorStop(0,'#c78a61');face.addColorStop(.55,'#b87951');face.addColorStop(1,'#855036');
+ ctx.fillStyle=face;ctx.strokeStyle='#593a2c';ctx.lineWidth=1.8;ctx.beginPath();ctx.ellipse(0,-92,13,-16,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+ ctx.fillStyle='#a96c49';ctx.beginPath();ctx.ellipse(-12,-91,3.2,5,0,0,Math.PI*2);ctx.ellipse(12,-91,3.2,5,0,0,Math.PI*2);ctx.fill();
+ // Ojos, cejas, nariz y sonrisa sutil.
+ ctx.fillStyle='#f2c49c';ctx.beginPath();ctx.ellipse(-5,-92,2.3,2.8,0,0,Math.PI*2);ctx.ellipse(5,-92,2.3,2.8,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#24201f';ctx.beginPath();ctx.ellipse(-4.5,-92,1.2,2,0,0,Math.PI*2);ctx.ellipse(5.5,-92,1.2,2,0,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle='#53372b';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-8,-97);ctx.quadraticCurveTo(-5,-99,-2,-97);ctx.moveTo(3,-97);ctx.quadraticCurveTo(6,-99,9,-97);ctx.stroke();
+ ctx.strokeStyle='#75452f';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(0,-90);ctx.lineTo(-1,-87);ctx.quadraticCurveTo(1,-86,2,-87);ctx.moveTo(-3,-82);ctx.quadraticCurveTo(0,-80,4,-82);ctx.stroke();
+ // Pelo negro enrulado, con mechones y reflejos individuales.
+ ctx.fillStyle='#171719';ctx.strokeStyle='#090a0c';ctx.lineWidth=1.2;
+ [[-12,-100,5.5],[-8,-105,6],[-2,-107,6],[5,-106,6],[11,-102,5.5],[-14,-95,4.5],[-8,-99,5],[0,-101,5.5],[8,-99,5],[14,-95,4]].forEach(c=>{ctx.beginPath();ctx.arc(c[0],c[1],c[2],0,Math.PI*2);ctx.fill();ctx.stroke();});
+ ctx.strokeStyle='#555052';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(-7,-105,3.4,3.5,5.6);ctx.arc(2,-108,3.5,3.5,5.7);ctx.arc(10,-102,3,3.6,5.8);ctx.stroke();
+ ctx.globalAlpha=.2;ctx.strokeStyle='#ffe0bd';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(-9,-94);ctx.quadraticCurveTo(-10,-87,-7,-84);ctx.moveTo(-13,-58);ctx.lineTo(-15,-48);ctx.stroke();
+ ctx.restore();
+}
 function drawSofi(x,y){
  const t=performance.now()/1000, bob=Math.sin(t*4+x*.018)*2.2, sway=Math.sin(t*3+x*.01)*.035;
  if(sofiSprite.complete&&sofiSprite.naturalWidth){ctx.save();ctx.imageSmoothingEnabled=true;ctx.translate(x+22,y+player.h+bob);ctx.rotate(sway);ctx.scale(0.28305,0.28305);ctx.drawImage(sofiSprite,-160,-448,320,448);ctx.restore();}
