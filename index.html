@@ -468,7 +468,7 @@ function drawCiro(x,y){
  // Cuello y rostro infantil.
  ctx.fillStyle=skin;ctx.beginPath();ctx.roundRect(-5,-77,10,12,3);ctx.fill();
  const face=ctx.createLinearGradient(-13,-108,13,-77);face.addColorStop(0,'#c78a61');face.addColorStop(.55,'#b87951');face.addColorStop(1,'#855036');
- ctx.fillStyle=face;ctx.strokeStyle='#593a2c';ctx.lineWidth=1.8;ctx.beginPath();ctx.ellipse(0,-92,13,-16,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+ ctx.fillStyle=face;ctx.strokeStyle='#593a2c';ctx.lineWidth=1.8;ctx.beginPath();ctx.ellipse(0,-92,13,16,0,0,Math.PI*2);ctx.fill();ctx.stroke();
  ctx.fillStyle='#a96c49';ctx.beginPath();ctx.ellipse(-12,-91,3.2,5,0,0,Math.PI*2);ctx.ellipse(12,-91,3.2,5,0,0,Math.PI*2);ctx.fill();
  // Ojos, cejas, nariz y sonrisa sutil.
  ctx.fillStyle='#f2c49c';ctx.beginPath();ctx.ellipse(-5,-92,2.3,2.8,0,0,Math.PI*2);ctx.ellipse(5,-92,2.3,2.8,0,0,Math.PI*2);ctx.fill();
