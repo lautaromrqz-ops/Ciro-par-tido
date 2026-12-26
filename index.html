@@ -11,7 +11,7 @@
 #newGame{position:fixed;top:48px;left:50%;transform:translateX(-50%);z-index:8;border:2px solid #fff9;border-radius:12px;padding:8px 16px;background:linear-gradient(145deg,#258c58,#145331);color:#fff;font-weight:900;font-size:13px;letter-spacing:.4px;box-shadow:0 4px 0 #0b3822,0 7px 14px #0005;pointer-events:auto;touch-action:manipulation}
 #controls{position:fixed;inset:auto 0 max(18px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:end;padding:0 22px;pointer-events:none;z-index:20;visibility:visible;opacity:1}
 .pad{display:flex;gap:12px;pointer-events:auto}.ctrl{display:flex;align-items:center;justify-content:center;pointer-events:auto;border:3px solid #ffffffcc;border-radius:22px;background:linear-gradient(145deg,#554d8c,#252044);color:white;font-size:28px;font-weight:900;width:68px;height:68px;box-shadow:0 6px 0 #17132e,0 10px 18px #0005,inset 0 2px 5px #ffffff55;touch-action:none;user-select:none}
-#jump{width:86px;height:86px;border-radius:50%;background:linear-gradient(145deg,#ff8861,#df382e);font-size:17px;box-shadow:0 7px 0 #92251f,0 12px 20px #0005,inset 0 3px 8px #ffffff66}
+#jump{width:86px;height:86px;border-radius:50%;background:linear-gradient(145deg,#ff8861,#df382e);font-size:17px;box-shadow:0 7px 0 #92251f,0 12px 20px #0005,inset 0 3px 8px #ffffff66} #throw{width:76px;height:76px;border-radius:50%;background:linear-gradient(145deg,#8bdc65,#397b35);font-size:14px;box-shadow:0 6px 0 #245026,0 10px 18px #0005,inset 0 3px 8px #ffffff66}
 #message{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%) scale(.72);font-size:clamp(34px,9vw,76px);font-weight:1000;letter-spacing:1px;text-align:center;white-space:nowrap;color:#fff;background:linear-gradient(180deg,#fff9a6 0%,#ffe13d 22%,#ff8b20 52%,#f02f73 78%,#9c39dc 100%);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;-webkit-text-stroke:2px #fff7d6;filter:drop-shadow(0 3px 0 #a52e43) drop-shadow(0 7px 0 #51235e) drop-shadow(0 12px 15px #17102dbb);pointer-events:none;display:none;z-index:5;animation:papoiPop .58s cubic-bezier(.15,1.6,.35,1) both}#message::before{content:"✦  ✨  ✦";position:absolute;inset:-.55em -1em auto;font-size:.42em;letter-spacing:.35em;color:#fff3a1;-webkit-text-fill-color:#fff3a1;-webkit-text-stroke:0;filter:drop-shadow(0 2px 3px #d94c7b);animation:sparkle .8s ease-in-out infinite alternate}#message.super{font-size:clamp(29px,8vw,68px);background:linear-gradient(180deg,#fff 0%,#b8faff 18%,#50d9ff 42%,#9472ff 68%,#ff5ab7 100%);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;-webkit-text-stroke:2.5px #fff;filter:drop-shadow(0 3px 0 #3b4bc0) drop-shadow(0 8px 0 #52217d) drop-shadow(0 13px 18px #17102ddd)}@keyframes papoiPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.25) rotate(-8deg)}65%{opacity:1;transform:translate(-50%,-50%) scale(1.12) rotate(2deg)}100%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0)}}@keyframes sparkle{from{transform:translateY(0) scale(.9);opacity:.7}to{transform:translateY(-8px) scale(1.1);opacity:1}}
 #pauseToggle{position:fixed;top:49px;right:12px;z-index:32;border:1px solid #ffffffaa;border-radius:12px;padding:8px 13px;background:linear-gradient(145deg,#3d5278,#202b49);color:#fff;font-weight:900;font-size:12px;box-shadow:0 4px 0 #111a32,0 7px 14px #0005;touch-action:manipulation}
 #pauseOverlay{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:#080b19b8;backdrop-filter:blur(5px)}#pauseOverlay.show{display:flex}
@@ -45,7 +45,7 @@
 <div id="pauseOverlay" role="dialog" aria-modal="true" aria-label="Juego pausado"><div class="pauseCard"><h2>⏸ PAUSA</h2><p>Tomate un respiro. Ciro te espera.</p><button id="resumeGame">▶ CONTINUAR</button><button id="newGame">↻ NUEVO JUEGO</button></div></div>
 <button id="shopToggle">🛍️ TIENDA</button>
 <section id="shopPanel" aria-label="Tienda de accesorios"><div class="shopHead"><strong>🛍️ TIENDA DE CIRO</strong><button class="shopClose" id="shopClose">CERRAR ✕</button></div><div id="shopBalance"></div><div class="shopGrid" id="shopGrid"></div></section>
-<div id="controls"><div class="pad"><button class="ctrl" id="left">◀</button><button class="ctrl" id="right">▶</button></div><button class="ctrl" id="jump">SALTAR</button></div>
+<div id="controls"><div class="pad"><button class="ctrl" id="left">◀</button><button class="ctrl" id="right">▶</button></div><button class="ctrl" id="throw">💩 TIRAR</button><button class="ctrl" id="jump">SALTAR</button></div>
 <script>
 (()=>{
 
@@ -135,7 +135,7 @@ addEventListener('resize',resize);resize();
 const keys={left:false,right:false}, ground=()=>H-92;
 let player={x:100,y:0,vx:0,vy:0,w:44,h:66,onGround:false,face:1};
 let camera=0,score=0,level=1,power=0,toast=0,gameOver=false,win=false,paused=false,lives=3,maxLives=3,invulnerable=0;
-let fartParticles=[];
+let fartParticles=[],poopShots=[],throwCooldown=0;
 function emitFart(){
  // El humo nace de la zona de la cintura/centro del cuerpo, nunca de los pies.
  const originX=player.x+(player.face===1?5:player.w-5),originY=player.y+player.h*.58;
@@ -218,7 +218,7 @@ function resetLevel(){
  const difficulty=(Math.min(30,Math.max(1,level))-1)/29;
  worldW=3900+(level-1)*55;bedX=worldW-(level>=30?255:145);
  player.x=100;player.y=ground()-player.h;player.vx=0;player.vy=0;player.onGround=false;camera=0;invulnerable=100;shieldReady=true;airJumpUsed=false;
- poops=[];drinks=[];burgers=[];sofis=[];sofiShots=[];platforms=[];obstacles=[];heartPickups=[];boss=null;
+ poops=[];drinks=[];burgers=[];sofis=[];sofiShots=[];poopShots=[];throwCooldown=0;platforms=[];obstacles=[];heartPickups=[];boss=null;
  if(level%5===0){const finalBoss=level===30,bx=bedX-310,bw=finalBoss?112:82,bh=finalBoss?100:78,bossHp=finalBoss?12:4+Math.floor(level/5),bossSpeed=finalBoss?5.2:2.0+Math.min(2.0,difficulty*2.0);boss={x:bx,y:ground()-bh,w:bw,h:bh,hp:bossHp,maxHp:bossHp,dir:1,minX:bx-145,maxX:bx+145,invuln:0,defeated:false,speed:bossSpeed,attackTimer:finalBoss?28:55,attackPhase:0};}
  // Los saltos aumentan gradualmente, pero la altura y los huecos se mantienen dentro del alcance.
  const heights=[58,76,64,88,68,94,72,98,62,84,70,92];
@@ -778,6 +778,7 @@ function draw(){
  // El corazón queda visible hasta que Ciro lo pueda usar para recuperar una vida.
  heartPickups.forEach(h=>{if(!h.got&&lives<maxLives)drawExtraLife(h.x,h.y)});
  sofis.forEach(s=>{if(s.alive){drawSofi(s.x,s.y);if(s.type!=='normal'){ctx.fillStyle='#24152c';ctx.fillRect(s.x-2,s.y-13,54,6);ctx.fillStyle=s.type==='tanque'?'#ff9d36':'#62e8ff';ctx.fillRect(s.x,s.y-12,50*(s.hp/s.maxHp),4);ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText(s.type==='tanque'?'SOFÍA TANQUE':'SOFÍA TIRADORA',s.x+25,s.y-18);ctx.textAlign='left';}}});
+ poopShots.forEach(p=>drawPoop(p.x,p.y));
  sofiShots.forEach(p=>{ctx.save();ctx.shadowColor='#ff62c9';ctx.shadowBlur=14;ctx.fillStyle='#ff8bd8';ctx.strokeStyle='#fff2fb';ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x,p.y,9,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();});
  if(level>=30){
   // Gran premio: montaña de hamburguesas y Monster con una PC gamer en la cima.
@@ -967,6 +968,14 @@ function update(){
  burgers.forEach(b=>{if(!b.got&&Math.abs((player.x+player.w/2)-b.x)<35&&Math.abs((player.y+player.h/2)-b.y)<50){b.got=true;burgerCoins++;saveShop();updateCoinHud();playSfx('poop');say('¡SÚPER PAPOI! 🍔')}});
  heartPickups.forEach(h=>{if(!h.got&&lives<maxLives&&Math.abs((player.x+player.w/2)-h.x)<34&&Math.abs((player.y+player.h/2)-h.y)<48){h.got=true;lives=Math.min(maxLives,lives+1);updateLivesHud();playSfx('heart');say('¡VIDA EXTRA! ❤️')}});
  if(power>0)power--;
+ if(throwCooldown>0)throwCooldown--;
+ for(let i=poopShots.length-1;i>=0;i--){
+  const p=poopShots[i];p.x+=p.vx;p.y+=p.vy;p.life--;
+  let hitEnemy=false;
+  for(const enemy of sofis){if(enemy.alive&&p.x>enemy.x&&p.x<enemy.x+50&&p.y>enemy.y&&p.y<enemy.y+68){enemy.hp--;if(enemy.hp<=0){enemy.alive=false;say('¡SOFÍA DERROTADA!');}else say('¡IMPACTO!');hitEnemy=true;break;}}
+  if(!hitEnemy&&boss&&!boss.defeated&&p.x>boss.x&&p.x<boss.x+boss.w&&p.y>boss.y&&p.y<boss.y+boss.h&&boss.invuln<=0){boss.hp--;boss.invuln=32;hitEnemy=true;if(boss.hp<=0){boss.defeated=true;playSfx('win');say('¡JEFE DERROTADO! 🏆');}else say('¡IMPACTO AL JEFE! '+boss.hp+' ❤️');}
+  if(hitEnemy||p.life<=0||p.x<camera-80||p.x>camera+W+100)poopShots.splice(i,1);
+ }
  sofis.forEach(s=>{if(!s.alive)return;
   if(s.type!=='tiradora'){s.x+=s.dir*s.speed;if(s.x<s.minX||s.x>s.maxX){s.dir*=-1;s.x=Math.max(s.minX,Math.min(s.maxX,s.x));}}
   else{s.shotTimer--;if(s.shotTimer<=0&&Math.abs(player.x-s.x)<620){const sx=s.x+25,sy=s.y+28,dx=player.x+player.w/2-sx,dy=player.y+player.h/2-sy,mag=Math.max(1,Math.hypot(dx,dy));sofiShots.push({x:sx,y:sy,vx:dx/mag*(level>=15?5.2:4.6),vy:dy/mag*(level>=15?5.2:4.6),life:190});s.shotTimer=(level>=15?72:level>=7?92:115)+Math.floor(Math.random()*28);}}
@@ -1016,11 +1025,12 @@ function newGame(){
  resetLevel();player.y=ground()-player.h;
 }
 document.getElementById('newGame').addEventListener('click',newGame);
+function throwPoop(){if(gameOver||win||paused||throwCooldown>0)return;ensureAudio();if(musicEnabled)startMusic();const dir=player.face||1;poopShots.push({x:player.x+(dir===1?player.w+2:-2),y:player.y+player.h*.48,vx:dir*8.5,vy:-.35,life:95});throwCooldown=22;playSfx('poop');}
 function jump(){if(gameOver||win||paused)return;if(player.onGround){player.vy=ownedAccessories.includes('jumper')?-15.2:-14.2;player.onGround=false;airJumpUsed=false;emitFart();playSfx('jump');}else if(ownedAccessories.includes('jumper')&&!airJumpUsed){airJumpUsed=true;player.vy=-13.5;emitFart();playSfx('jump');}}
-addEventListener('keydown',e=>{if(e.key==='p'||e.key==='P'){e.preventDefault();setPaused(!paused);return;}if(paused)return;ensureAudio();if(musicEnabled)startMusic();if(['ArrowLeft','ArrowRight','ArrowUp',' ','a','d','w'].includes(e.key))e.preventDefault();if(e.key==='ArrowLeft'||e.key==='a')keys.left=true;if(e.key==='ArrowRight'||e.key==='d')keys.right=true;if(e.key==='ArrowUp'||e.key==='w'||e.key===' ')jump()});
+addEventListener('keydown',e=>{if(e.key==='p'||e.key==='P'){e.preventDefault();setPaused(!paused);return;}if(paused)return;ensureAudio();if(musicEnabled)startMusic();if(['ArrowLeft','ArrowRight','ArrowUp',' ','a','d','w','f','F'].includes(e.key))e.preventDefault();if(e.key==='ArrowLeft'||e.key==='a')keys.left=true;if(e.key==='ArrowRight'||e.key==='d')keys.right=true;if(e.key==='ArrowUp'||e.key==='w'||e.key===' ')jump();if(e.key==='f'||e.key==='F')throwPoop()});
 addEventListener('keyup',e=>{if(paused)return;if(e.key==='ArrowLeft'||e.key==='a')keys.left=false;if(e.key==='ArrowRight'||e.key==='d')keys.right=false});
 function bind(id,k){let b=document.getElementById(id);b.addEventListener('pointerdown',e=>{ensureAudio();if(musicEnabled)startMusic();e.preventDefault();keys[k]=true;b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))}
-bind('left','left');bind('right','right');document.getElementById('jump').addEventListener('pointerdown',e=>{ensureAudio();if(musicEnabled)startMusic();e.preventDefault();jump()});
+bind('left','left');bind('right','right');document.getElementById('throw').addEventListener('pointerdown',e=>{e.preventDefault();throwPoop()});document.getElementById('jump').addEventListener('pointerdown',e=>{ensureAudio();if(musicEnabled)startMusic();e.preventDefault();jump()});
 })();
 </script>
 </body></html>
