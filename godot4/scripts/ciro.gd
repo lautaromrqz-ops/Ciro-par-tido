@@ -16,7 +16,7 @@ func _ready() -> void:
 	sprite = Sprite2D.new()
 	sprite.texture = CIRO_TEXTURE
 	sprite.scale = Vector2(0.48, 0.48)
-	sprite.position = Vector2(0, -1)
+	sprite.position = Vector2(0, -59)
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(sprite)
 
