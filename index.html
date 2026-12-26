@@ -923,6 +923,53 @@ function drawBossCharacter(b,kind){
   poly([[31,62],[42,55],[53,62],[42,68]],'#ff9c36');ellipse(42,63,5,3,'#fff0a0');
   ctx.fillStyle='#ff7434';ctx.beginPath();ctx.moveTo(20,75);ctx.quadraticCurveTo(9,66,19,57);ctx.quadraticCurveTo(17,69,29,71);ctx.fill();ctx.beginPath();ctx.moveTo(63,75);ctx.quadraticCurveTo(77,65,67,55);ctx.quadraticCurveTo(68,69,57,72);ctx.fill();
  }
+ // Acabado de alto detalle: materiales, relieves y rasgos intimidantes.
+ // Esta capa no cambia físicas, colisiones ni tamaño de los jefes.
+ ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
+ if(kind===0){
+  ctx.strokeStyle='#d0a16a';ctx.lineWidth=1.8;ctx.globalAlpha=.8;
+  for(let i=0;i<5;i++){ctx.beginPath();ctx.moveTo(18+i*10,31);ctx.bezierCurveTo(13+i*10,43,23+i*10,54,17+i*10,68);ctx.stroke();}
+  ctx.globalAlpha=1;ctx.strokeStyle='#30271d';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(20,39);ctx.lineTo(31,35);ctx.moveTo(52,35);ctx.lineTo(64,40);ctx.stroke();
+  ctx.fillStyle='#f4d38a';ctx.beginPath();ctx.moveTo(23,43);ctx.lineTo(34,46);ctx.lineTo(30,51);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(60,43);ctx.lineTo(49,46);ctx.lineTo(53,51);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#1a1715';ctx.beginPath();ctx.moveTo(30,58);ctx.lineTo(36,61);ctx.lineTo(42,57);ctx.lineTo(48,61);ctx.lineTo(54,57);ctx.lineTo(51,68);ctx.lineTo(34,68);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#e9e0c4';for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(33+i*5,60);ctx.lineTo(35+i*5,66);ctx.lineTo(37+i*5,60);ctx.fill();}
+  ctx.fillStyle='#d6e88a';for(let i=0;i<18;i++){const x=13+(i*17)%58,y=25+(i*23)%48;ctx.globalAlpha=.45;ctx.beginPath();ctx.arc(x,y,1.5,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;
+ }else if(kind===1){
+  const bolt=(x,y)=>{ctx.fillStyle='#d8e3e9';ctx.beginPath();ctx.arc(x,y,2.4,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#526575';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x-1,y);ctx.lineTo(x+1,y);ctx.stroke();};
+  [[14,25],[68,25],[14,69],[68,69],[24,75],[58,75]].forEach(p=>bolt(p[0],p[1]));
+  ctx.strokeStyle='#a9bbc8';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(13,56);ctx.lineTo(27,61);ctx.lineTo(27,72);ctx.moveTo(69,56);ctx.lineTo(55,61);ctx.lineTo(55,72);ctx.stroke();
+  ctx.fillStyle='#101c2b';ctx.fillRect(31,59,20,9);ctx.fillStyle='#ff9b42';for(let i=0;i<4;i++)ctx.fillRect(33+i*4,61,2,5);
+  ctx.shadowColor='#ff344f';ctx.shadowBlur=10;ctx.strokeStyle='#ff5264';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(20,35);ctx.lineTo(35,39);ctx.moveTo(62,35);ctx.lineTo(47,39);ctx.stroke();ctx.shadowBlur=0;
+  ctx.strokeStyle='#263746';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(26,51);ctx.lineTo(33,54);ctx.lineTo(40,51);ctx.lineTo(47,54);ctx.lineTo(56,51);ctx.stroke();
+ }else if(kind===2){
+  ctx.strokeStyle='#d5faff';ctx.lineWidth=1.7;ctx.globalAlpha=.9;
+  [[16,31,24,42,18,54],[64,31,56,42,64,56],[37,19,34,31,39,37],[48,24,53,34,47,40],[24,57,33,63,28,73],[58,56,49,65,57,73]].forEach(a=>{ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(a[2],a[3]);ctx.lineTo(a[4],a[5]);ctx.stroke();});
+  ctx.globalAlpha=1;ctx.shadowColor='#8ef7ff';ctx.shadowBlur=9;ctx.fillStyle='#d8ffff';
+  for(let i=0;i<9;i++){const x=12+(i*19)%61,y=16+(i*29)%56;ctx.beginPath();ctx.moveTo(x,y-3);ctx.lineTo(x+2,y);ctx.lineTo(x,y+3);ctx.lineTo(x-2,y);ctx.closePath();ctx.fill();}ctx.shadowBlur=0;
+  ctx.strokeStyle='#251b37';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(20,38);ctx.lineTo(34,42);ctx.moveTo(62,38);ctx.lineTo(48,42);ctx.stroke();
+  ctx.fillStyle='#1b1428';ctx.beginPath();ctx.moveTo(30,61);ctx.lineTo(42,65);ctx.lineTo(54,60);ctx.lineTo(49,72);ctx.lineTo(35,72);ctx.closePath();ctx.fill();
+ }else if(kind===3){
+  ctx.strokeStyle='#f4c16b';ctx.lineWidth=2;ctx.beginPath();ctx.arc(41,49,21,.2,Math.PI-.2);ctx.moveTo(41,29);ctx.lineTo(41,68);ctx.moveTo(25,39);ctx.lineTo(20,57);ctx.moveTo(57,39);ctx.lineTo(62,57);ctx.stroke();
+  ctx.strokeStyle='#5a2a1a';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(5,17);ctx.lineTo(11,28);ctx.lineTo(4,31);ctx.moveTo(77,17);ctx.lineTo(71,28);ctx.lineTo(78,31);ctx.stroke();
+  ctx.fillStyle='#fff0a0';ctx.shadowColor='#ff4b20';ctx.shadowBlur=8;ctx.beginPath();ctx.arc(66,4,3,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+  ctx.strokeStyle='#f4b85b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(19,67);ctx.lineTo(13,75);ctx.moveTo(31,70);ctx.lineTo(28,79);ctx.moveTo(52,70);ctx.lineTo(57,79);ctx.moveTo(64,67);ctx.lineTo(70,75);ctx.stroke();
+  ctx.fillStyle='#32140f';ctx.beginPath();ctx.moveTo(30,58);ctx.lineTo(42,62);ctx.lineTo(54,58);ctx.lineTo(49,69);ctx.lineTo(35,69);ctx.closePath();ctx.fill();
+ }else if(kind===4){
+  ctx.strokeStyle='#e8fcff';ctx.lineWidth=2;ctx.globalAlpha=.9;
+  for(let i=0;i<13;i++){const x=13+(i*11)%58;ctx.beginPath();ctx.moveTo(x,27+(i%3)*5);ctx.quadraticCurveTo(x-5,47+(i%4)*4,x+(i%2?5:-4),64+(i%3)*3);ctx.stroke();}
+  ctx.globalAlpha=1;ctx.fillStyle='#f4ffff';ctx.beginPath();ctx.moveTo(31,59);ctx.lineTo(37,76);ctx.lineTo(40,62);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(52,59);ctx.lineTo(46,76);ctx.lineTo(43,62);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#3b8198';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(17,34);ctx.lineTo(25,43);ctx.lineTo(20,51);ctx.moveTo(65,34);ctx.lineTo(57,43);ctx.lineTo(62,51);ctx.stroke();
+  ctx.fillStyle='#fff';ctx.globalAlpha=.8;for(let i=0;i<10;i++){const x=8+(i*23)%69,y=12+(i*17)%61;ctx.beginPath();ctx.arc(x,y,1.1,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;
+ }else if(kind===5){
+  // Sofía Suprema: adornos y runas alrededor de la armadura, rostro despejado.
+  ctx.strokeStyle='#ffb4dc';ctx.lineWidth=2.4;ctx.shadowColor='#ff3fa5';ctx.shadowBlur=10;
+  ctx.beginPath();ctx.moveTo(-48,-65);ctx.lineTo(-59,-49);ctx.lineTo(-45,-36);ctx.lineTo(-31,-49);ctx.moveTo(48,-65);ctx.lineTo(59,-49);ctx.lineTo(45,-36);ctx.lineTo(31,-49);ctx.stroke();ctx.shadowBlur=0;
+  ctx.fillStyle='#ffdbf0';for(let side of [-1,1]){ctx.beginPath();ctx.moveTo(side*40,-83);ctx.lineTo(side*55,-104);ctx.lineTo(side*51,-76);ctx.closePath();ctx.fill();ctx.strokeStyle='#8d286f';ctx.lineWidth=2;ctx.stroke();}
+  ctx.strokeStyle='#ff8bc8';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-22,-18);ctx.lineTo(-14,-8);ctx.lineTo(0,-14);ctx.lineTo(14,-8);ctx.lineTo(22,-18);ctx.stroke();
+  ctx.fillStyle='#fff0fa';ctx.shadowColor='#ff55bc';ctx.shadowBlur=13;ctx.beginPath();ctx.arc(0,-48,3,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+  for(let i=0;i<8;i++){const ang=i*Math.PI/4,rx=Math.cos(ang),ry=Math.sin(ang);ctx.strokeStyle=i%2?'#ff8dc8':'#a77bff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(rx*66,-43+ry*66);ctx.lineTo(rx*75,-43+ry*75);ctx.stroke();}
+ }
+ ctx.restore();
  ctx.shadowBlur=0;ctx.restore();
 }
 function update(){
