@@ -161,30 +161,39 @@ document.getElementById('shopGrid').addEventListener('click',e=>{
 });
 let worldW=2600,poops=[],drinks=[],sofis=[],platforms=[],obstacles=[],heartPickups=[],bedX=2450;
 function resetLevel(){
- worldW=level===1?3900:3900+level*420;bedX=worldW-145;
- player.x=100;player.y=ground()-player.h;player.vx=0;player.vy=0;player.onGround=false;camera=0;invulnerable=90;
+ // 30 niveles: la distancia crece de a poco para que nunca se vuelva interminable.
+ const difficulty=(Math.min(30,Math.max(1,level))-1)/29;
+ worldW=3900+(level-1)*55;bedX=worldW-145;
+ player.x=100;player.y=ground()-player.h;player.vx=0;player.vy=0;player.onGround=false;camera=0;invulnerable=100;
  poops=[];drinks=[];sofis=[];platforms=[];obstacles=[];heartPickups=[];
- // Menos plataformas, más separadas y con saltos alcanzables.
- const heights=[66,104,78,116,72,108,82,120,76,110,86,118];
- for(let i=0,x=250;x<worldW-300;x+=225,i++){
-  const hh=heights[i%heights.length]+(level>1?(i%2)*8:0);
-  platforms.push({x,y:ground()-hh,w:128+(i%3)*8,h:20});
+ // Los saltos aumentan gradualmente, pero la altura y los huecos se mantienen dentro del alcance.
+ const heights=[62,82,68,96,70,90,74,100,76,94,72,98];
+ const step=225-Math.min(16,Math.floor((level-1)*.56));
+ const platformWidth=136-Math.min(12,Math.floor((level-1)*.4));
+ const heightBonus=Math.min(14,Math.floor((level-1)/3)*2);
+ for(let i=0,x=250;x<worldW-300;x+=step,i++){
+  const hh=heights[i%heights.length]+heightBonus+(i%2)*4;
+  platforms.push({x,y:ground()-hh,w:platformWidth+(i%3)*4,h:20});
  }
- // Una vida extra por nivel, bien visible y fácil de encontrar (más que el mínimo de una cada dos niveles).
+ // Siempre hay una vida extra por nivel para dar margen ante la dificultad creciente.
  heartPickups.push({x:Math.floor(worldW*.62),y:ground()-34,got:false});
- // Coleccionables repartidos entre el suelo y algunas plataformas.
- for(let x=155;x<worldW-180;x+=150+Math.random()*75){
+ // Cacas en el suelo y plataformas, con separación suficiente para avanzar y ganar monedas.
+ for(let x=155;x<worldW-180;x+=Math.max(128,165-Math.floor(difficulty*18))+Math.random()*45){
   if(platforms.length&&Math.random()<.48){const p=platforms[Math.floor(Math.random()*platforms.length)];poops.push({x:p.x+24+Math.random()*(p.w-48),y:p.y-24,got:false});}
   else poops.push({x,y:ground()-20,got:false});
  }
- for(let x=560;x<worldW-300;x+=level===1?1120:980)drinks.push({x,y:ground()-30,got:false});
- // Pinchos sobre algunas plataformas: no todas tienen peligro.
- platforms.forEach((p,i)=>{if(i%5===2)obstacles.push({x:p.x+p.w*.48,y:p.y-24,w:54,h:24,type:'spikes',platform:true});});
- // Obstáculos del suelo más espaciados.
- for(let x=520;x<worldW-260;x+=700+Math.random()*180)obstacles.push({x,y:ground()-25,w:Math.random()<.55?42:58,h:25,type:Math.random()<.55?'rock':'spikes'});
- // Pocas Sofis, separadas y solo patrullando el suelo.
- const enemyStep=level===1?1050:950;
- for(let x=900;x<worldW-220;x+=enemyStep)sofis.push({x,y:ground()-68,alive:true,dir:Math.random()<.5?-1:1,minX:x-75,maxX:x+75,platform:false});
+ const drinkStep=900-Math.floor(difficulty*180);
+ for(let x=560;x<worldW-300;x+=drinkStep)drinks.push({x,y:ground()-30,got:false});
+ // Los pinchos aparecen más seguido en niveles avanzados, sin bloquear todos los caminos.
+ const spikeEvery=Math.max(2,6-Math.floor(difficulty*4));
+ platforms.forEach((p,i)=>{if(i%spikeEvery===2)obstacles.push({x:p.x+p.w*.48,y:p.y-24,w:48,h:24,type:'spikes',platform:true});});
+ // Rocas y pinchos del suelo: más frecuentes progresivamente, con huecos para esquivarlos.
+ const hazardStep=760-Math.floor(difficulty*230);
+ for(let x=520;x<worldW-260;x+=hazardStep+Math.random()*110)obstacles.push({x,y:ground()-25,w:Math.random()<.55?42:54,h:25,type:Math.random()<.55?'rock':'spikes'});
+ // Las Sofis patrullan más seguido y un poco más rápido, pero siempre se pueden esquivar o saltar.
+ const enemyStep=1100-Math.floor(difficulty*390);
+ const enemySpeed=1.05+difficulty*.55;
+ for(let x=900;x<worldW-220;x+=enemyStep)sofis.push({x,y:ground()-68,alive:true,dir:Math.random()<.5?-1:1,minX:x-85,maxX:x+85,platform:false,speed:enemySpeed});
 }
 resetLevel();player.y=ground()-player.h;
 function updateLivesHud(){document.getElementById('lives').textContent='❤️'.repeat(lives)+'🖤'.repeat(maxLives-lives);}
@@ -692,11 +701,11 @@ function update(){
  drinks.forEach(d=>{if(!d.got&&Math.abs((player.x+player.w/2)-d.x)<35&&Math.abs((player.y+player.h/2)-d.y)<50){d.got=true;power=480;playSfx('drink');say('¡PODER MONSTER!')}});
  heartPickups.forEach(h=>{if(!h.got&&lives<maxLives&&Math.abs((player.x+player.w/2)-h.x)<34&&Math.abs((player.y+player.h/2)-h.y)<48){h.got=true;lives=Math.min(maxLives,lives+1);updateLivesHud();playSfx('heart');say('¡VIDA EXTRA! ❤️')}});
  if(power>0)power--;
- sofis.forEach(s=>{if(!s.alive)return;s.x+=s.dir*(level===1?1.05:1.25);if(s.platform&&(s.x<s.minX||s.x>s.maxX)){s.dir*=-1;s.x=Math.max(s.minX,Math.min(s.maxX,s.x));}if(Math.abs(player.x-s.x)<37&&Math.abs(player.y-s.y)<55&&invulnerable<=0){if(player.vy>1&&player.y+player.h-12<s.y+30){s.alive=false;player.vy=-10;playSfx('stomp');say('¡SOFI SUPERADA!')}else{loseLife();}}});
- if(player.x>bedX-25){win=true;playSfx('win');say('¡NIVEL '+level+' COMPLETADO! 🛏️');setTimeout(()=>{if(win){level++;win=false;score=0;resetLevel();say('NIVEL '+level)}},1600)}
+ sofis.forEach(s=>{if(!s.alive)return;s.x+=s.dir*(s.speed||1.05);if(s.platform&&(s.x<s.minX||s.x>s.maxX)){s.dir*=-1;s.x=Math.max(s.minX,Math.min(s.maxX,s.x));}if(Math.abs(player.x-s.x)<37&&Math.abs(player.y-s.y)<55&&invulnerable<=0){if(player.vy>1&&player.y+player.h-12<s.y+30){s.alive=false;player.vy=-10;playSfx('stomp');say('¡SOFI SUPERADA!')}else{loseLife();}}});
+ if(player.x>bedX-25){win=true;playSfx('win');if(level>=30){say('¡CAMPEÓN! 30 / 30 🏆');}else{say('¡NIVEL '+level+' COMPLETADO! 🛏️');setTimeout(()=>{if(win){level++;win=false;score=0;resetLevel();document.getElementById('level').textContent='NIVEL '+level+' / 30';say('NIVEL '+level)}},1600)}}
  camera=Math.max(0,Math.min(worldW-W,player.x-W*.36));
  document.getElementById('score').textContent='💩 '+score;updateCoinHud();
- document.getElementById('level').textContent='NIVEL '+level;
+ document.getElementById('level').textContent='NIVEL '+level+' / 30';
  updateLivesHud();
  document.getElementById('power').textContent=power>0?'⚡ '+Math.ceil(power/60)+'s':'';
  if(toast>0){toast--;if(toast===0)document.getElementById('message').style.display='none'}
@@ -708,7 +717,7 @@ function newGame(){
  document.getElementById('message').style.display='none';
  updateLivesHud();
  document.getElementById('score').textContent='💩 0';
- document.getElementById('level').textContent='NIVEL 1';
+ document.getElementById('level').textContent='NIVEL 1 / 30';
  document.getElementById('power').textContent='';
  resetLevel();player.y=ground()-player.h;
 }
