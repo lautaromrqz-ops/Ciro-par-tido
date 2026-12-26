@@ -501,7 +501,7 @@ function drawCiro(x,y){
  if(ciroSprite.complete&&ciroSprite.naturalWidth){
   ctx.save();ctx.imageSmoothingEnabled=true;
   ctx.translate(x+player.w/2,y+player.h+bob);ctx.rotate(lean);
-  ctx.scale((player.face===-1?-1:1)*.3145,.3145);
+  ctx.scale((player.face===-1?-1:1)*.28305,.28305);
   ctx.translate(-160,-448);
   if(equippedAccessory==='cape'){
    const g=ctx.createLinearGradient(90,170,230,390);g.addColorStop(0,'#f05a70');g.addColorStop(1,'#68172d');
