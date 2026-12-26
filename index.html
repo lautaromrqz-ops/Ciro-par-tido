@@ -127,7 +127,7 @@ const keys={left:false,right:false}, ground=()=>H-92;
 let player={x:100,y:0,vx:0,vy:0,w:44,h:66,onGround:false,face:1};
 let camera=0,score=0,level=1,power=0,toast=0,gameOver=false,win=false,lives=3,maxLives=3,invulnerable=0;
 let fartParticles=[];
-function emitFart(){for(let i=0;i<9;i++){const a=Math.PI+(Math.random()-.5)*1.25,sp=1+Math.random()*2.2;fartParticles.push({x:player.x+player.w*.52,y:player.y+player.h-9,vx:Math.cos(a)*sp-1.1,vy:Math.sin(a)*sp*.65,life:34+Math.random()*16,size:4+Math.random()*6});}}
+function emitFart(){for(let i=0;i<9;i++){const a=Math.PI+(Math.random()-.5)*1.25,sp=1+Math.random()*2.2;fartParticles.push({x:player.x+player.w*.5-player.face*player.w*.1,y:player.y+player.h-30,vx:Math.cos(a)*sp-player.face*.25,vy:Math.sin(a)*sp*.65,life:34+Math.random()*16,size:4+Math.random()*6});}}
 function updateFarts(){fartParticles=fartParticles.filter(p=>p.life>0);for(const p of fartParticles){p.x+=p.vx;p.y+=p.vy;p.vy-=.012;p.life--;}}
 function drawFarts(){for(const p of fartParticles){ctx.save();ctx.globalAlpha=Math.min(1,p.life/18)*.72;const g=ctx.createRadialGradient(p.x,p.y,1,p.x,p.y,p.size);g.addColorStop(0,'#baff62');g.addColorStop(.55,'#55c928');g.addColorStop(1,'#27851d00');ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill();ctx.restore();}}
 
