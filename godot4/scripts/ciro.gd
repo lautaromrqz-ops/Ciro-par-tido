@@ -12,7 +12,7 @@ var anim_time := 0.0
 func _ready() -> void:
 	sprite = Sprite2D.new()
 	sprite.texture = CIRO_TEXTURE
-	sprite.scale = Vector2(0.92, 0.92)
+	sprite.scale = Vector2(0.48, 0.48)
 	sprite.position = Vector2(0, -1)
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(sprite)
