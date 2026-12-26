@@ -29,12 +29,12 @@ let W=innerWidth,H=innerHeight,dpr=Math.min(devicePixelRatio||1,3);
 function resize(){W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
 addEventListener('resize',resize);resize();
 const keys={left:false,right:false}, ground=()=>H-92;
-let player={x:100,y:0,vx:0,vy:0,w:38,h:64,onGround:false,face:1};
+let player={x:100,y:0,vx:0,vy:0,w:44,h:66,onGround:false,face:1};
 let camera=0,score=0,level=1,power=0,toast=0,gameOver=false,win=false,lives=3,invulnerable=0;
 let worldW=2600,poops=[],drinks=[],sofis=[],platforms=[],obstacles=[],bedX=2450;
 function resetLevel(){
  worldW=level===1?3900:3900+level*420;bedX=worldW-145;
- player.x=100;player.y=ground()-64;player.vx=0;player.vy=0;player.onGround=false;camera=0;invulnerable=90;
+ player.x=100;player.y=ground()-player.h;player.vx=0;player.vy=0;player.onGround=false;camera=0;invulnerable=90;
  poops=[];drinks=[];sofis=[];platforms=[];obstacles=[];
  // Menos plataformas, más separadas y con saltos alcanzables.
  const heights=[66,104,78,116,72,108,82,120,76,110,86,118];
@@ -99,6 +99,7 @@ const ciroSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="256" height="384
 <path d="M166 172 201 182M172 192 207 202M178 213 212 223M184 235 216 244" fill="none" stroke="#fffef8" stroke-width="1.8" opacity=".95"/>
 <path d="M173 164 183 159 194 164M187 250 201 254 211 247" fill="none" stroke="#fff" stroke-width="2" opacity=".85"/>
 <path d="M171 181 179 185M178 205 187 209M185 229 194 233" fill="none" stroke="#99968d" stroke-width="1.5" opacity=".65"/>
+<g transform="translate(15 14) scale(.88)">
 <!-- cuello y orejas -->
 <path d="M111 107h38v54q-18 15-38 0z" fill="url(#skin)" stroke="#754638" stroke-width="4"/>
 <ellipse cx="80" cy="91" rx="15" ry="22" fill="url(#skin)"/><ellipse cx="176" cy="91" rx="15" ry="22" fill="url(#skin)"/>
@@ -119,6 +120,7 @@ const ciroSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="256" height="384
 <ellipse cx="96" cy="133" rx="10" ry="6" fill="#e9877e" opacity=".35"/><ellipse cx="169" cy="133" rx="10" ry="6" fill="#e9877e" opacity=".35"/>
 <g fill="none" stroke-linecap="round"><path d="M91 27q9-12 19-8M123 12q9-9 18-3M157 13q9-4 15 5M82 58q-5-9 2-17" stroke="#777184" stroke-width="4" opacity=".7"/><path d="M105 18q7-8 13-5m18-3q8-5 15 1m17 9q7 1 10 8M91 49q5-9 12-10m42 2q8-7 15 0" stroke="#91899d" stroke-width="2.5" opacity=".7"/><path d="M96 169q-4 37 2 70m61-70q-6 34-2 67" stroke="#f2f5f5" stroke-width="3" opacity=".55"/><path d="M91 264q39 10 82 0" stroke="#405866" stroke-width="3" opacity=".7"/></g><path d="M113 198q15 9 30 0" fill="none" stroke="#d9e2e5" stroke-width="3" opacity=".8"/>
 
+</g>
 <!-- volumen y microdetalles añadidos -->
 <g fill="none" stroke-linecap="round" stroke-linejoin="round">
  <path d="M91 151q-10 16-8 38l-5 37m96-75q12 16 13 38l8 34" stroke="#fff0df" stroke-width="3" opacity=".38"/>
@@ -147,6 +149,7 @@ const sofiSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="256" height="384
 <path d="M127 186l8 15 8-15" fill="none" stroke="#ffe0f6" stroke-width="4"/>
 <!-- brazos -->
 <path d="M88 158q-13 1-19 16-4 10-7 24l-10 39q-3 11 3 18 5 6 13 5 9-1 13-12l15-43q7-19 7-31 0-11-15-16zM168 158q13 1 19 16 4 10 7 24l10 39q3 11-3 18-5 6-13 5-9-1-13-12l-15-43q-7-19-7-31 0-11 15-16z" fill="url(#skin2)" stroke="#b18a76" stroke-width="4" stroke-linejoin="round"/>
+<g transform="translate(15 14) scale(.88)">
 <!-- cuello y rostro -->
 <path d="M111 112h36v49q-17 14-36 0z" fill="url(#skin2)" stroke="#b18a76" stroke-width="4"/>
 <ellipse cx="128" cy="91" rx="52" ry="66" fill="url(#skin2)" stroke="#b18a76" stroke-width="5"/>
@@ -164,6 +167,7 @@ const sofiSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="256" height="384
 <ellipse cx="89" cy="133" rx="10" ry="6" fill="#e9877e" opacity=".3"/><ellipse cx="167" cy="133" rx="10" ry="6" fill="#e9877e" opacity=".3"/>
 <g fill="none" stroke-linecap="round"><path d="M91 25q11-11 21-8m15-6q13-8 24 0m15 7q11-1 17 10M78 75q-6 17 0 34m103-35q7 20 2 38" stroke="#d0a07e" stroke-width="4" opacity=".75"/><path d="M96 174q31 13 64 0M87 255q42 15 83 0" stroke="#ffd5f7" stroke-width="3" opacity=".8"/><path d="M105 191l-8 52m54-52 8 52" stroke="#7c398c" stroke-width="3" opacity=".5"/></g><circle cx="75" cy="118" r="5" fill="#ffd76d" stroke="#8b5a39" stroke-width="2"/><circle cx="181" cy="118" r="5" fill="#ffd76d" stroke="#8b5a39" stroke-width="2"/>
 
+</g>
 <!-- volumen, pliegues y detalles finos -->
 <g fill="none" stroke-linecap="round" stroke-linejoin="round">
  <path d="M96 161q-10 22-9 49m73-49q10 22 9 49" stroke="#fff0df" stroke-width="3" opacity=".35"/>
@@ -179,7 +183,7 @@ const sofiSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="256" height="384
 function loadSvgSprite(img, svg){img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);}
 loadSvgSprite(ciroSprite,ciroSvg);loadSvgSprite(sofiSprite,sofiSvg);
 function drawCiroFallback(x,y){
- ctx.save();ctx.translate(x+19,y+64);ctx.scale(player.face===-1?-1:1,1);
+ ctx.save();ctx.translate(x+player.w/2,y+player.h);ctx.scale(player.face===-1?-1:1,1);ctx.scale(.67,.67);
  ctx.fillStyle='#18263855';ctx.beginPath();ctx.ellipse(0,2,21,5,0,0,Math.PI*2);ctx.fill();
  ctx.lineCap='round';ctx.lineWidth=8;ctx.strokeStyle='#b87558';ctx.beginPath();ctx.moveTo(-7,-27);ctx.lineTo(-9,-7);ctx.lineTo(-16,-3);ctx.moveTo(7,-27);ctx.lineTo(10,-8);ctx.lineTo(17,-4);ctx.stroke();
  ctx.fillStyle='#d79572';ctx.beginPath();ctx.ellipse(-17,-3,8,3,-.15,0,Math.PI*2);ctx.ellipse(17,-3,8,3,.15,0,Math.PI*2);ctx.fill();
@@ -207,15 +211,15 @@ function drawCiro(x,y){
  const sx=airborne?(player.vy<0?1.035:0.985):(1+Math.abs(stride)*.012);
  const sy=airborne?(player.vy<0?.985:1.035):(1-Math.abs(stride)*.012);
  if(ciroSprite.complete&&ciroSprite.naturalWidth){
-   ctx.save();ctx.translate(x+19,y+64+bob);ctx.rotate(lean);ctx.scale((player.face===-1?-1:1)*.32*sx,.32*sy);
+   ctx.save();ctx.translate(x+player.w/2,y+player.h+bob);ctx.rotate(lean);ctx.scale((player.face===-1?-1:1)*.172*sx,.172*sy);
    ctx.drawImage(ciroSprite,-128,-384,256,384);ctx.restore();
  } else drawCiroFallback(x,y+bob);
 }
 function drawSofi(x,y){
  const t=performance.now()/1000, bob=Math.sin(t*4+x*.018)*2.2, sway=Math.sin(t*3+x*.01)*.035;
- if(sofiSprite.complete&&sofiSprite.naturalWidth){ctx.save();ctx.translate(x+28,y+68+bob);ctx.rotate(sway);ctx.scale(0.32,0.32);ctx.drawImage(sofiSprite,-128,-384,256,384);ctx.restore();}
+ if(sofiSprite.complete&&sofiSprite.naturalWidth){ctx.save();ctx.translate(x+28,y+68+bob);ctx.rotate(sway);ctx.scale(0.172,0.172);ctx.drawImage(sofiSprite,-128,-384,256,384);ctx.restore();}
  else {
-  ctx.save();ctx.translate(x+27,y+67+bob);
+  ctx.save();ctx.translate(x+27,y+67+bob);ctx.scale(.68,.68);
   ctx.fillStyle='#171a2b55';ctx.beginPath();ctx.ellipse(0,2,21,5,0,0,Math.PI*2);ctx.fill();
   ctx.strokeStyle='#bd8067';ctx.lineWidth=7;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-7,-28);ctx.lineTo(-9,-5);ctx.moveTo(7,-28);ctx.lineTo(10,-5);ctx.stroke();
   ctx.fillStyle='#a94f9e';ctx.strokeStyle='#542c65';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-11,-59);ctx.lineTo(-17,-25);ctx.lineTo(17,-25);ctx.lineTo(11,-59);ctx.closePath();ctx.fill();ctx.stroke();
