@@ -1,6 +1,7 @@
 extends Node2D
 
 const PLAYER_SCRIPT = preload("res://scripts/ciro.gd")
+const SOFIA_BOSS_TEXTURE: Texture2D = preload("res://art/sofia_boss.svg")
 const VIEW_W := 960.0
 const VIEW_H := 720.0
 const GROUND_Y := 610.0
@@ -28,6 +29,7 @@ var burger_items: Array[Vector2] = []
 var heart_items: Array[Vector2] = []
 var monster_items: Array[Vector2] = []
 var platforms: Array[Rect2] = []
+var spike_items: Array[Vector2] = []
 var enemies: Array[Vector2] = []
 var enemy_dirs: Array[float] = []
 var enemy_alive: Array[bool] = []
@@ -148,6 +150,7 @@ func _start_level(number: int) -> void:
 			body.queue_free()
 	solids.clear()
 	platforms.clear()
+	spike_items.clear()
 	poop_items.clear()
 	burger_items.clear()
 	heart_items.clear()
@@ -168,6 +171,8 @@ func _start_level(number: int) -> void:
 		var p := Rect2(x, y, rng.randf_range(175, 245), 28)
 		platforms.append(p)
 		_add_solid(p)
+	for i in range(3 + int(level / 2)):
+		spike_items.append(Vector2(900.0 + i * 760.0, GROUND_Y - 16))
 	for i in range(24 + level):
 		var x := 300.0 + i * 112.0
 		var y := GROUND_Y - 48 if i % 4 != 1 else GROUND_Y - 150
@@ -223,6 +228,9 @@ func _physics_process(delta: float) -> void:
 	_update_boss()
 	if player.position.y > VIEW_H + 180:
 		_lose_life()
+	for spike in spike_items:
+		if absf(player.global_position.x - spike.x) < 34 and absf(player.global_position.y - spike.y) < 58:
+			_lose_life()
 	if player.position.x >= LEVEL_LENGTH - 70:
 		if level < 30:
 			_start_level(level + 1)
@@ -447,6 +455,8 @@ func _draw() -> void:
 		draw_rect(Rect2(p.position.x, p.position.y - 8, p.size.x, 10), Color("#4ebd30"))
 		draw_rect(Rect2(p.position.x, p.position.y - 12, p.size.x, 7), Color("#8bec49"))
 	# props
+	for spike in spike_items:
+		_draw_spikes(spike)
 	for p in poop_items:
 		_draw_poop(p)
 	for p in burger_items:
@@ -488,6 +498,12 @@ func _draw_house(p: Vector2) -> void:
 	draw_rect(Rect2(p.x - 8, p.y - 143, 8, 88), Color("#332c32"))
 	draw_rect(Rect2(p.x + 45, p.y - 180, 16, 36), Color("#252a34"))
 	draw_rect(Rect2(p.x + 48, p.y - 175, 10, 22), Color("#ffe15a"))
+
+func _draw_spikes(p: Vector2) -> void:
+	for i in range(3):
+		var x := p.x - 25 + i * 18
+		draw_colored_polygon(PackedVector2Array([Vector2(x, p.y), Vector2(x + 9, p.y - 28), Vector2(x + 18, p.y)]), Color("#cbd4df"))
+		draw_line(Vector2(x + 9, p.y - 24), Vector2(x + 9, p.y - 2), Color("#667487"), 2.0)
 
 func _draw_poop(p: Vector2) -> void:
 	draw_rect(Rect2(p.x - 18, p.y - 10, 36, 20), Color("#201c21"))
@@ -533,22 +549,14 @@ func _draw_enemy(p: Vector2) -> void:
 	draw_rect(Rect2(p.x + 3, p.y - 51, 20, 5), Color("#23171a"))
 
 func _draw_sofia_boss(p: Vector2) -> void:
-	var flash := boss_hit_flash > 0
-	var skin := Color("#fff0e9") if not flash else Color("#ffffff")
-	# Gran vestido rosa y mangas
-	draw_rect(Rect2(p.x - 75, p.y - 125, 150, 125), Color("#d83e91"))
-	draw_rect(Rect2(p.x - 91, p.y - 105, 40, 48), Color("#f16bb3"))
-	draw_rect(Rect2(p.x + 51, p.y - 105, 40, 48), Color("#f16bb3"))
-	draw_rect(Rect2(p.x - 53, p.y - 143, 106, 28), Color("#ff9bd1"))
-	# head and hair
-	draw_rect(Rect2(p.x - 43, p.y - 245, 86, 94), skin)
-	for q in [Vector2(-48,-238),Vector2(-30,-258),Vector2(-8,-264),Vector2(16,-258),Vector2(40,-243),Vector2(-47,-207),Vector2(46,-205)]:
-		draw_rect(Rect2(p + q, Vector2(30, 35)), Color("#6b392d"))
-	draw_rect(Rect2(p.x - 26, p.y - 211, 10, 9), Color("#29212a"))
-	draw_rect(Rect2(p.x + 16, p.y - 211, 10, 9), Color("#29212a"))
-	draw_rect(Rect2(p.x - 13, p.y - 180, 27, 5), Color("#a34f62"))
-	draw_rect(Rect2(p.x - 6, p.y - 244, 12, 9), Color("#f4d65b"))
-	draw_string(ThemeDB.fallback_font, p + Vector2(-50, 25), "SOFÍA  ♥ %d/4" % boss_hp, HORIZONTAL_ALIGNMENT_LEFT, 200, 22, Color.WHITE)
+	var tint := Color.WHITE if boss_hit_flash <= 0.0 else Color("#ffb7d6")
+	var dest := Rect2(p.x - 100, p.y - 252, 200, 252)
+	draw_texture_rect(SOFIA_BOSS_TEXTURE, dest, false, tint)
+	# Barra de vida grande y legible sobre la jefa.
+	draw_rect(Rect2(p.x - 82, p.y - 276, 164, 14), Color("#321c2d"))
+	draw_rect(Rect2(p.x - 79, p.y - 273, 158, 8), Color("#69253f"))
+	draw_rect(Rect2(p.x - 79, p.y - 273, 158.0 * float(boss_hp) / 4.0, 8), Color("#ff4d9d"))
+	draw_string(ThemeDB.fallback_font, p + Vector2(-48, 30), "SOFÍA", HORIZONTAL_ALIGNMENT_LEFT, 120, 20, Color.WHITE)
 
 func _draw_final_prize(p: Vector2) -> void:
 	for i in range(5):
