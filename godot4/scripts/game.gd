@@ -40,12 +40,24 @@ var boss_hit_flash := 0.0
 var invulnerable := 0.0
 
 func _ready() -> void:
-	InputMap.add_action("move_left")
-	InputMap.add_action("move_right")
-	InputMap.add_action("jump")
+	for action in ["move_left", "move_right", "jump"]:
+		if not InputMap.has_action(action):
+			InputMap.add_action(action)
+	_add_key("move_left", KEY_A)
+	_add_key("move_left", KEY_LEFT)
+	_add_key("move_right", KEY_D)
+	_add_key("move_right", KEY_RIGHT)
+	_add_key("jump", KEY_SPACE)
+	_add_key("jump", KEY_UP)
 	_build_player()
 	_build_hud()
 	_start_level(1)
+
+func _add_key(action: String, keycode: Key) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = keycode
+	if not InputMap.action_has_event(action, event):
+		InputMap.action_add_event(action, event)
 
 func _build_player() -> void:
 	player = CharacterBody2D.new()
