@@ -800,9 +800,8 @@ function draw(){
  // Coleccionables y enemigos
  obstacles.forEach(drawObstacle);
  if(boss&&!boss.defeated){
-  ctx.save();ctx.translate(boss.x,boss.y);ctx.shadowColor='#0009';ctx.shadowBlur=12;ctx.fillStyle=worldIndexForLevel(level)>=4?'#7c3b35':'#633c83';ctx.beginPath();ctx.roundRect(3,10,boss.w-6,boss.h-10,20);ctx.fill();ctx.shadowBlur=0;
-  ctx.fillStyle='#d7f3ff';ctx.beginPath();ctx.ellipse(25,34,10,13,0,0,Math.PI*2);ctx.ellipse(57,34,10,13,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#17202e';ctx.beginPath();ctx.arc(27,36,4,0,Math.PI*2);ctx.arc(59,36,4,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff0c7';ctx.lineWidth=4;ctx.beginPath();ctx.arc(41,54,13,.15,Math.PI-.15);ctx.stroke();ctx.fillStyle='#ffd34e';ctx.fillRect(13,5,12,7);ctx.fillRect(57,5,12,7);ctx.restore();
-  ctx.fillStyle='#25152b';ctx.fillRect(boss.x-1,boss.y-15,boss.w+2,8);ctx.fillStyle='#ff5d66';ctx.fillRect(boss.x,boss.y-14,boss.w*(boss.hp/boss.maxHp),6);ctx.fillStyle='#fff';ctx.font='900 12px system-ui';ctx.textAlign='center';ctx.fillText('JEFE',boss.x+boss.w/2,boss.y-21);ctx.textAlign='left';
+  drawBossCharacter(boss,worldIndexForLevel(level));
+  ctx.fillStyle='#25152b';ctx.fillRect(boss.x-1,boss.y-15,boss.w+2,8);ctx.fillStyle='#ff5d66';ctx.fillRect(boss.x,boss.y-14,boss.w*(boss.hp/boss.maxHp),6);ctx.fillStyle='#fff';ctx.font='900 12px system-ui';ctx.textAlign='center';ctx.fillText(bossNames[worldIndexForLevel(level)],boss.x+boss.w/2,boss.y-21);ctx.textAlign='left';
  }
  poops.forEach(p=>{if(!p.got)drawPoop(p.x,p.y+7)});
  drinks.forEach(d=>{if(!d.got)drawDrink(d.x,d.y)});
@@ -854,6 +853,54 @@ function draw(){
 }
 function drawExtraLife(x,y){
  const bob=Math.sin(performance.now()*.006+x)*3;ctx.save();ctx.translate(x,y+bob);ctx.shadowColor='#ff477e';ctx.shadowBlur=13;ctx.fillStyle='#ff477e';ctx.beginPath();ctx.moveTo(0,10);ctx.bezierCurveTo(-29,-8,-17,-27,-3,-18);ctx.bezierCurveTo(2,-15,0,-10,0,-10);ctx.bezierCurveTo(0,-10,4,-15,9,-18);ctx.bezierCurveTo(25,-27,31,-7,0,10);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#fff1f6';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#fff';ctx.globalAlpha=.85;ctx.beginPath();ctx.ellipse(-7,-13,3,5,-.5,0,Math.PI*2);ctx.fill();ctx.restore();
+}
+const bossNames=['GUARDIÁN DEL BOSQUE','ROBOT URBANO','GOLEM CRISTALINO','REY ESCORPIÓN','YETI GLACIAL','DEMONIO DE MAGMA'];
+function drawBossCharacter(b,kind){
+ ctx.save();ctx.translate(b.x,b.y);ctx.shadowColor='#0009';ctx.shadowBlur=12;
+ const ellipse=(x,y,rx,ry,color)=>{ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill()};
+ const poly=(pts,color)=>{ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);pts.slice(1).forEach(p=>ctx.lineTo(p[0],p[1]));ctx.closePath();ctx.fill()};
+ if(kind===0){
+  // Guardián del bosque: tronco viviente, musgo, ramas y hojas.
+  ctx.fillStyle='#69472d';ctx.beginPath();ctx.roundRect(13,24,56,53,17);ctx.fill();ctx.strokeStyle='#b88a50';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(28,34);ctx.lineTo(23,65);ctx.moveTo(49,31);ctx.lineTo(55,65);ctx.stroke();
+  poly([[20,30],[8,12],[25,19],[31,4],[39,20],[57,5],[56,26],[70,15],[64,37]],'#397b42');ellipse(25,13,12,8,'#70b94b');ellipse(59,16,13,9,'#4e9b45');
+  poly([[18,31],[4,17],[8,43],[20,48]],'#79502e');poly([[62,31],[78,15],[75,44],[62,49]],'#79502e');
+  ellipse(29,45,5,7,'#eaff9c');ellipse(54,45,5,7,'#eaff9c');ellipse(30,46,2,4,'#182b20');ellipse(55,46,2,4,'#182b20');ellipse(42,62,10,4,'#2b2118');ellipse(15,70,7,5,'#b4d66a');ellipse(68,69,7,5,'#b4d66a');
+ }else if(kind===1){
+  // Robot urbano: armadura metálica, antena, visor y luces.
+  ctx.strokeStyle='#9baebe';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(41,15);ctx.lineTo(41,4);ctx.stroke();ellipse(41,3,5,4,'#ff555e');
+  ctx.fillStyle='#657b91';ctx.beginPath();ctx.roundRect(8,19,66,56,9);ctx.fill();ctx.strokeStyle='#c5d5e2';ctx.lineWidth=3;ctx.stroke();
+  ctx.fillStyle='#142a3c';ctx.beginPath();ctx.roundRect(16,29,50,24,5);ctx.fill();ellipse(28,41,5,6,'#42f5ff');ellipse(54,41,5,6,'#42f5ff');
+  ctx.fillStyle='#f2b94b';ctx.fillRect(23,60,36,6);ctx.fillStyle='#e7f1f7';ctx.fillRect(15,77,15,5);ctx.fillRect(54,77,15,5);
+  ctx.strokeStyle='#e5a94f';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(8,36);ctx.lineTo(1,48);ctx.moveTo(74,36);ctx.lineTo(81,48);ctx.stroke();
+ }else if(kind===2){
+  // Golem de las cuevas: roca oscura con cristales violetas.
+  poly([[9,72],[8,39],[20,22],[32,17],[43,8],[56,20],[71,31],[75,72],[61,79],[20,79]],'#4a405f');
+  poly([[14,34],[26,7],[34,30]],'#a56bff');poly([[48,27],[60,3],[67,35]],'#69eaff');poly([[33,19],[43,0],[50,22]],'#d8a2ff');
+  ellipse(27,45,7,9,'#c9f6ff');ellipse(57,45,7,9,'#c9f6ff');ellipse(28,46,3,5,'#30234d');ellipse(58,46,3,5,'#30234d');
+  poly([[32,63],[42,55],[52,63],[43,69]],'#211a30');ctx.strokeStyle='#a8f5ff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(18,58);ctx.lineTo(9,67);ctx.moveTo(66,57);ctx.lineTo(76,66);ctx.stroke();
+ }else if(kind===3){
+  // Rey escorpión: pinzas laterales, caparazón y cola arqueada.
+  ctx.strokeStyle='#bd8744';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(42,37);ctx.quadraticCurveTo(75,17,66,4);ctx.stroke();ellipse(66,4,7,6,'#efbd55');poly([[62,10],[72,10],[67,22]],'#e35d32');
+  ellipse(41,49,25,23,'#9b5428');ellipse(41,44,17,15,'#d58a39');ellipse(29,43,5,6,'#fff0a0');ellipse(53,43,5,6,'#fff0a0');ellipse(29,44,2,3,'#321b12');ellipse(53,44,2,3,'#321b12');
+  ctx.strokeStyle='#d69a45';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(20,47);ctx.lineTo(7,37);ctx.lineTo(2,25);ctx.moveTo(62,47);ctx.lineTo(75,37);ctx.lineTo(80,25);ctx.stroke();ellipse(3,23,7,10,'#d58a39');ellipse(79,23,7,10,'#d58a39');
+  ctx.strokeStyle='#6c3b22';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(25,66);ctx.lineTo(17,78);ctx.moveTo(39,69);ctx.lineTo(36,80);ctx.moveTo(54,66);ctx.lineTo(64,78);ctx.stroke();
+ }else if(kind===4){
+  // Yeti glacial: cuerpo peludo, cuernos de hielo y colmillos.
+  poly([[12,75],[7,54],[14,29],[26,17],[41,13],[57,18],[70,34],[76,62],[68,79]],'#8ed9ec');
+  poly([[18,25],[11,5],[30,17]],'#d9fbff');poly([[58,20],[73,3],[68,31]],'#d9fbff');
+  ellipse(28,43,7,9,'#fff');ellipse(55,43,7,9,'#fff');ellipse(29,44,3,5,'#236078');ellipse(56,44,3,5,'#236078');
+  ellipse(42,58,11,8,'#397f9b');poly([[30,61],[35,70],[39,62]],'#fff');poly([[47,62],[52,70],[55,61]],'#fff');
+  ctx.strokeStyle='#d7f8ff';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(15,52);ctx.lineTo(3,70);ctx.moveTo(68,51);ctx.lineTo(79,69);ctx.stroke();
+ }else{
+  // Demonio de magma: cuernos, roca volcánica y grietas incandescentes.
+  poly([[11,76],[8,42],[17,23],[28,17],[41,24],[56,16],[72,34],[74,76]],'#392d35');
+  poly([[18,27],[9,3],[31,17]],'#ff7138');poly([[53,18],[72,0],[66,30]],'#ff7138');
+  ctx.strokeStyle='#ff6a32';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(25,28);ctx.lineTo(34,39);ctx.lineTo(28,52);ctx.moveTo(57,27);ctx.lineTo(49,42);ctx.lineTo(59,53);ctx.stroke();
+  ellipse(28,44,6,7,'#fff0a0');ellipse(56,44,6,7,'#fff0a0');ellipse(28,44,2,3,'#d92c1e');ellipse(56,44,2,3,'#d92c1e');
+  poly([[31,62],[42,55],[53,62],[42,68]],'#ff9c36');ellipse(42,63,5,3,'#fff0a0');
+  ctx.fillStyle='#ff7434';ctx.beginPath();ctx.moveTo(20,75);ctx.quadraticCurveTo(9,66,19,57);ctx.quadraticCurveTo(17,69,29,71);ctx.fill();ctx.beginPath();ctx.moveTo(63,75);ctx.quadraticCurveTo(77,65,67,55);ctx.quadraticCurveTo(68,69,57,72);ctx.fill();
+ }
+ ctx.shadowBlur=0;ctx.restore();
 }
 function update(){
  if(paused)return;
